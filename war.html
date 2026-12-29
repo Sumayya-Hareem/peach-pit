@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Commit War · Peach Pit</title><meta name="theme-color" content="#FFE9DE">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="war.css"></head><body data-page="war">
+<nav aria-label="Pages"><a class="brand" href="index.html"><i></i>Peach Pit</a><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h7V4H4zm9 7h7v-9h-7zM4 20h7v-5H4zm9-11h7V4h-7z"/></svg><span>Dashboard</span></a><a href="ideas.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg><span>Ideas</span></a><a href="review.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4m6-4v4"/></svg><span>2026</span></a><a href="war.html" aria-current=page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg><span>War</span></a><a href="backup.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg><span>Backup</span></a></nav>
+<main><header><div><h1>Commit War</h1><p id="line" role="status">Loading the score…</p></div><a class="btn" href="https://github.com/Sumayya-Hareem/peach-pit/actions/workflows/commit-war.yml" target="_blank" rel="noopener">Refresh score</a></header>
+<section class="panel today" id="today"><b id="tcount">–</b><div><h2 id="thead">Today</h2><p id="tnote"></p></div></section>
+<div class="war">
+<section class="panel"><h2>Commits</h2><div id="commits" class="duel"></div></section>
+<section class="panel"><h2>Longest streak</h2><div id="streaks" class="duel"></div></section>
+<section class="panel"><h2>This week</h2><p id="wline"></p><div class="meter"><i id="wbar"></i></div></section>
+<section class="panel"><h2>Road to 2,000</h2><p id="yline"></p><div class="meter"><i id="ybar"></i></div></section>
+<section class="panel wide"><h2>Your year, day by day</h2><p>Darker means more commits.</p><div class="scroll"><div id="grid"></div></div></section>
+<section class="panel wide"><h2>Next tiny tasks</h2><p>Saved on this device only, so your plan stays yours.</p>
+<form id="add"><input id="task" maxlength="140" placeholder="One small thing you can commit" aria-label="New task" required><button class="btn">Add task</button></form>
+<ul id="tasks"></ul></section>
+</div></main>
+<script src="stats.js"></script><script src="war.js"></script></body></html>
