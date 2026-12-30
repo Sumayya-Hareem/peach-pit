@@ -20,4 +20,4 @@
 #tasks input{width:20px;height:20px;flex:none;accent-color:var(--rose)}
 #tasks .done span{text-decoration:line-through;color:var(--mute)}
 #tasks button{border:0;background:none;color:var(--rose);cursor:pointer}
-@media(max-width:760px){.war{grid-template-columns:minmax(0,1fr)}.today{gap:18px}#add{flex-direction:column}nav a{padding:7px 8px}}
+@media(max-width:760px){.war{grid-template-columns:minmax(0,1fr)}.today{gap:18px}#add{flex-direction:column}nav a{padding:7px 4px}}

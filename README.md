@@ -8,13 +8,14 @@ A small, private home for your ideas: the finished ones, the half-done ones and 
 
 | Page | What it does |
 |---|---|
+| Today | Tick habits and tasks, and watch your peach tree grow |
 | Dashboard | See how many ideas are done, in progress or stopped midway |
 | Ideas | Add, edit, search and filter your ideas |
 | 2026 | Look back at the year and pick one idea to carry into 2027 |
 | War | Compare commits and streaks for the two players, and keep a list of tiny tasks |
 | Backup | Download your ideas as a file, or import them on another device |
 
-No account or sign-up. Your ideas and tasks are saved in your own browser and are not uploaded. Clearing your browser data removes them, so download a backup now and then.
+No account or sign-up. Your ideas, habits and tasks are saved in your own browser and are not uploaded. Clearing your browser data removes them, so download a backup now and then.
 
 To install it on your phone, open the link and choose **Add to Home screen**.
 
