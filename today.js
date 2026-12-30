@@ -5,7 +5,7 @@ const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
 const TINTS=[["#FFD3C2","#FFA98F"],["#FFEBB0","#FFD36B"],["#D5EFD0","#A6D79F"],["#D6E7FF","#A9C8F5"],["#F0DDF7","#D5B3E8"]];
 const IDEAS=["Drink water","Walk","Practise Python","Read a few pages","Practise Mandarin"];
 const SKIES={auto:"Auto",morning:"Morning",day:"Day",evening:"Evening",night:"Night"};
-let s={name:"",sky:"auto",habits:[],tasks:[]},fresh=false;
+let s={name:"",sky:"morning",habits:[],tasks:[]},fresh=false;
 function load(){try{s={...s,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){alert("This browser couldn't save. Free some space and try again.")}render()}
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -34,7 +34,7 @@ function art(){
  const stage=STAGES.reduce((n,[need],i)=>t>=need?i:n,0),blooms=s.habits.filter(h=>!h.gone&&h.done.includes(ago(0))).length;
  const stars=night?Array.from({length:40},(_,i)=>circle((i*263)%1000,(i*97)%230,i%3?1.4:2.4,"#fff")).join(""):"";
  $("art").setAttribute("viewBox",innerWidth<=760?"440 0 400 440":"0 0 1000 440");
- $("art").innerHTML=stars+circle(850,120,night?34:46,"var(--orb)")+(night?circle(866,108,30,"var(--top)"):"")+cloud(150,190,1,5)+cloud(470,80,.7,30)+cloud(820,215,.85,45)+
+ $("art").innerHTML=stars+circle(850,120,night?34:46,"var(--orb)")+(night?circle(866,108,30,"var(--top)"):"")+(innerWidth<=760?"":cloud(430,75,.7,30)+cloud(820,215,.85,45))+
   `<path d="M0 340Q180 270 380 330T760 320T1000 300V440H0Z" fill="var(--hill)"/><path d="M0 395Q250 355 520 392T1000 378V440H0Z" fill="var(--front)"/>`+tree(stage,blooms,ripe());
  $("stage").textContent=STAGES[stage][1];const n=STAGES[stage+1];
  $("next").textContent=n?`${n[0]-t} more ${n[0]-t===1?"tick":"ticks"} until it grows`:"Fully grown. Keep it blooming.";
