@@ -9,6 +9,14 @@ A small, private home for your ideas: the finished ones, the half-done ones and 
 | Page | What it does |
 |---|---|
 | Today | Tick habits and tasks, and watch your peach tree grow |
+| Calendar | Plan tasks by date |
+| Health | Log water, sleep, steps and workouts |
+| Goals | Break goals into small steps |
+| Money | Savings jar, monthly budget and no-spend days |
+| Content | Move posts from idea to published |
+| Vision board | Arrange photos, notes and stickers |
+| Year in dots | See your mood across the year |
+| Monthly reset | Review the month and pick a focus |
 | Dashboard | See how many ideas are done, in progress or stopped midway |
 | Ideas | Add, edit, search and filter your ideas |
 | 2026 | Look back at the year and pick one idea to carry into 2027 |

@@ -49,9 +49,10 @@ function render(){const a=ideas(),n=a.length,done=count(a,"shipped");
 }
 if(page==="ideas"){$("fcat").add(new Option("All kinds","all"));C.forEach(c=>$("fcat").add(new Option(c,c)));$("q").oninput=$("fcat").onchange=render}
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-function mergeToday(x){if(!x||!Array.isArray(x.habits)||!Array.isArray(x.tasks))return;const t=read("pit.today")||{name:"",habits:[],tasks:[]};t.name=t.name||String(x.name||"");
- for(const h of x.habits){const m=t.habits.find(y=>y.id===h.id);if(m)m.done=[...new Set([...m.done,...h.done||[]])];else t.habits.push({id:String(h.id),name:String(h.name),done:[...h.done||[]],gone:!!h.gone})}
- for(const k of x.tasks)if(!t.tasks.some(y=>y.id===k.id))t.tasks.push({id:String(k.id),text:String(k.text),done:k.done||null});
+function mergeToday(x){if(!x||!Array.isArray(x.habits)||!Array.isArray(x.tasks))return;const t=read("pit.today");if(!t)return localStorage.setItem("pit.today",JSON.stringify(x));
+ for(const h of x.habits){const m=t.habits.find(y=>y.id===h.id||y.name===h.name);if(m)m.done=[...new Set([...m.done,...h.done||[]])];else t.habits.push(h)}
+ for(const k of["tasks","workouts","goals","money","savings","content","board"])t[k]=[...t[k]||[],...(x[k]||[]).filter(q=>!(t[k]||[]).some(y=>y.id===q.id))];
+ for(const k of["health","moods","resets"])t[k]={...x[k],...t[k]};for(const k of["name","word"])t[k]=t[k]||x[k]||"";
  localStorage.setItem("pit.today",JSON.stringify(t))}
 function mergeWar(x){if(!Array.isArray(x))return;const t=read("war.tasks")||[];for(const k of x)if(k&&!t.some(y=>y.text===k.text))t.push({text:String(k.text),done:!!k.done});localStorage.setItem("war.tasks",JSON.stringify(t))}
 if(page==="backup"){
