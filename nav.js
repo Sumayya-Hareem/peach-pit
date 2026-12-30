@@ -4,5 +4,6 @@ const L=[["today","Today"],["calendar","Calendar"],["health","Health"],["goals",
 const nav=document.querySelector("nav");
 function draw(){const file=location.pathname.split("/").pop().replace(".html","")||"index",cur=file==="index"?location.hash.slice(1)||"today":file;
  nav.innerHTML='<a class="brand" href="index.html#today"><i></i>Peach Pit</a>'+L.map(x=>x?`<a href="${x[2]||"index.html#"+x[0]}"${x[0]===cur?' aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[x[0]]}"/></svg><span>${x[1]}</span></a>`:"<hr>").join("");
- const a=nav.querySelector("[aria-current]");if(a&&innerWidth<=760)nav.scrollLeft=a.offsetLeft-innerWidth/2}
-draw();addEventListener("hashchange",draw)})();
+ const a=nav.querySelector("[aria-current]");if(a&&innerWidth<=760)nav.scrollLeft=a.offsetLeft-innerWidth/2;else if(a&&a.offsetTop+a.offsetHeight>nav.clientHeight)nav.scrollTop=a.offsetTop-nav.clientHeight/2}
+draw();const f=document.body.appendChild(document.createElement("div"));f.className="petals";f.setAttribute("aria-hidden","true");f.innerHTML=Array.from({length:14},(_,i)=>`<i style="left:${(i*37+5)%100}%;font-size:${14+i%4*5}px;animation-duration:${18+i%5*6}s;animation-delay:-${i*3}s">${["🌸","🍑","🌸","🍃","✨"][i%5]}</i>`).join("");
+addEventListener("hashchange",draw)})();
