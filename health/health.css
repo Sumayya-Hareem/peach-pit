@@ -1,0 +1,220 @@
+/* Health page: Steady's components in Peach Pit's colours. Generated once from Steady's stylesheet, then tuned below. */
+#health,dialog.sheet,.toast{--surface:#fff;--surface-2:#fff1ea;--muted:#86645A;--accent:#B65F50;--accent-strong:#8f4337;--on-accent:#fff;--accent-soft:#ffe3d8;--warm:#c9661f;--warm-soft:#fff0d6;--danger:#b3362a;--danger-soft:#f9e0dc;--radius:28px;--radius-sm:18px;--shadow:0 14px 40px #8a4a3a17;--font-display:Tinos,"Times New Roman",serif;--font-body:Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:is(#health,dialog.sheet) .page-head{margin: 4px 2px 18px;}
+:is(#health,dialog.sheet) .eyebrow{font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--muted);}
+:is(#health,dialog.sheet) .page-head h1{font-size: clamp(1.7rem, 5.5vw, 2.3rem); line-height: 1.15; margin-top: 4px;}
+:is(#health,dialog.sheet) .page-head p{margin: 6px 0 0; color: var(--muted);}
+:is(#health,dialog.sheet) .hcard{background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; margin: 0 0 16px; box-shadow: var(--shadow);}
+:is(#health,dialog.sheet) .hcard > h2,:is(#health,dialog.sheet) .card-title{font-size: 1.15rem; display: flex; align-items: center; gap: 8px;}
+:is(#health,dialog.sheet) .hcard > h2 .icon{color: var(--accent);}
+:is(#health,dialog.sheet) .hcard .sub{margin: 4px 0 14px; color: var(--muted); font-size: 0.9rem;}
+:is(#health,dialog.sheet) .card-head{display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;}
+:is(#health,dialog.sheet) .btn{display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px;
+  border: 1.5px solid transparent; border-radius: 14px; background: var(--accent); color: var(--on-accent);
+  font-weight: 650; text-decoration: none; transition: transform 0.08s, background 0.2s;}
+:is(#health,dialog.sheet) .btn:hover{background: var(--accent-strong);}
+:is(#health,dialog.sheet) .btn:active{transform: scale(0.98);}
+:is(#health,dialog.sheet) .btn.ghost{background: transparent; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent);}
+:is(#health,dialog.sheet) .btn.ghost:hover{background: var(--accent-soft);}
+:is(#health,dialog.sheet) .btn.danger{background: transparent; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent);}
+:is(#health,dialog.sheet) .btn.danger:hover{background: var(--danger-soft);}
+:is(#health,dialog.sheet) .btn.danger-solid{background: var(--danger); color: #fff;}
+:is(#health,dialog.sheet) .btn.sm{min-height: 38px; padding: 0 14px; font-size: 0.9rem; border-radius: 12px;}
+:is(#health,dialog.sheet) .btn.block{width: 100%;}
+:is(#health,dialog.sheet) .btn-row{display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px;}
+:is(#health,dialog.sheet) .btn-stack{display: grid; gap: 10px;}
+:is(#health,dialog.sheet) .link-btn{background: none; border: 0; padding: 6px 4px; color: var(--accent); font-weight: 650;}
+:is(#health,dialog.sheet) .icon-btn{display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+  background: transparent; border: 0; color: var(--muted);}
+:is(#health,dialog.sheet) .icon-btn:hover{background: var(--surface-2); color: var(--ink);}
+:is(#health,dialog.sheet) .icon-btn:disabled{opacity: 0.3; cursor: default;}
+:is(#health,dialog.sheet) .field{margin: 0 0 14px;}
+:is(#health,dialog.sheet) .field label,:is(#health,dialog.sheet) .label{display: block; margin: 0 0 6px; font-size: 0.82rem; font-weight: 650; color: var(--muted);}
+:is(#health,dialog.sheet) input[type="text"],:is(#health,dialog.sheet) input[type="number"],:is(#health,dialog.sheet) input[type="time"],:is(#health,dialog.sheet) input[type="date"],:is(#health,dialog.sheet) select,:is(#health,dialog.sheet) textarea{width: 100%; min-height: 48px; padding: 10px 14px; font-size: 16px;
+  background: var(--bg); border: 1.5px solid var(--line); border-radius: 14px; transition: border-color 0.15s, box-shadow 0.15s;}
+:is(#health,dialog.sheet) textarea{resize: vertical; min-height: 92px; line-height: 1.45;}
+:is(#health,dialog.sheet) input:focus,:is(#health,dialog.sheet) select:focus,:is(#health,dialog.sheet) textarea:focus{outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);}
+:is(#health,dialog.sheet) .grid2{display: grid; grid-template-columns: 1fr 1fr; gap: 12px;}
+:is(#health,dialog.sheet) .err{min-height: 1.2em; margin: 2px 0 8px; font-size: 0.85rem; color: var(--danger);}
+:is(#health,dialog.sheet) .seg{display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 12px;}
+:is(#health,dialog.sheet) .seg button{min-height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 0.85rem; font-weight: 650;}
+:is(#health,dialog.sheet) .seg button[aria-pressed="true"]{background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);}
+:is(#health,dialog.sheet) .days{display: flex; gap: 6px;}
+:is(#health,dialog.sheet) .day-chip{flex: 1; min-height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-weight: 650; font-size: 0.85rem;}
+:is(#health,dialog.sheet) .day-chip[aria-pressed="true"]{background: var(--accent); border-color: var(--accent); color: var(--on-accent);}
+:is(#health,dialog.sheet) .hbanner{display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 0 0 16px; border-radius: var(--radius-sm);
+  background: var(--warm-soft); border: 1px solid color-mix(in srgb, var(--warm) 45%, transparent); font-size: 0.92rem;}
+:is(#health,dialog.sheet) .hbanner > div{flex: 1;}
+:is(#health,dialog.sheet) .hbanner .icon{color: var(--warm); flex: none;}
+:is(#health,dialog.sheet) .hbanner.info{background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 35%, transparent);}
+:is(#health,dialog.sheet) .hbanner.info .icon{color: var(--accent);}
+:is(#health,dialog.sheet) .chip{display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.8rem; font-weight: 700;}
+:is(#health,dialog.sheet) .chip.warm{background: var(--warm-soft); color: var(--warm);}
+:is(#health,dialog.sheet) .chip.neutral{background: var(--surface-2); color: var(--muted);}
+:is(#health,dialog.sheet) .hweek{display: flex; gap: 6px; margin: 0 0 16px;}
+:is(#health,dialog.sheet) .hweek-day{flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 6px;
+  border: 1.5px solid transparent; border-radius: 16px; background: transparent; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em;}
+:is(#health,dialog.sheet) .hweek-day[aria-current="date"]{background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: var(--shadow);}
+:is(#health,dialog.sheet) .mini-ring text{font: 700 12px var(--font-body); fill: var(--ink);}
+:is(#health,dialog.sheet) .mini-ring .trk{stroke: var(--accent-soft);}
+:is(#health,dialog.sheet) .mini-ring .arc{stroke: var(--accent); transition: stroke-dashoffset 0.4s ease;}
+:is(#health,dialog.sheet) .hero{display: flex; align-items: center; gap: 18px; padding: 20px; border-radius: var(--radius); margin: 0 0 16px;
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); border: 1px solid var(--line); box-shadow: var(--shadow);}
+:is(#health,dialog.sheet) .hring text{font: 700 20px var(--font-display); fill: var(--ink);}
+:is(#health,dialog.sheet) .hring .trk{stroke: color-mix(in srgb, var(--accent) 16%, transparent);}
+:is(#health,dialog.sheet) .hring .arc{stroke: var(--accent); transition: stroke-dashoffset 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);}
+:is(#health,dialog.sheet) .hero-text{flex: 1; min-width: 0;}
+:is(#health,dialog.sheet) .hero-text h2{font-size: 1.25rem; line-height: 1.25;}
+:is(#health,dialog.sheet) .hero-text p{margin: 4px 0 10px; color: var(--muted); font-size: 0.92rem;}
+:is(#health,dialog.sheet) .hero-chips{display: flex; gap: 8px; flex-wrap: wrap;}
+:is(#health,dialog.sheet) .habit{display: flex; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px solid var(--line);}
+:is(#health,dialog.sheet) .habit:first-of-type{border-top: 0;}
+:is(#health,dialog.sheet) .habit-main{flex: 1; min-width: 0; display: flex; align-items: center; gap: 14px; padding: 10px 6px 10px 0; text-align: left;
+  background: none; border: 0; border-radius: 14px;}
+:is(#health,dialog.sheet) .htick{flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--muted) 45%, transparent); color: transparent; transition: background 0.18s, border-color 0.18s, transform 0.18s;}
+:is(#health,dialog.sheet) .htick .icon{width: 18px; height: 18px; stroke-width: 3;}
+:is(#health,dialog.sheet) .habit-main[aria-checked="true"] .htick{background: var(--accent); border-color: var(--accent); color: var(--on-accent); animation: pop 0.28s ease;}
+:is(#health,dialog.sheet) .habit-text{min-width: 0;}
+:is(#health,dialog.sheet) .habit-label{display: block; font-weight: 600; line-height: 1.3;}
+:is(#health,dialog.sheet) .habit-hint{display: block; font-size: 0.8rem; color: var(--muted);}
+:is(#health,dialog.sheet) .habit.done .habit-label{color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);}
+:is(#health,dialog.sheet) .stepper{flex: none; display: flex; align-items: center; gap: 2px; background: var(--surface-2); border-radius: 14px; padding: 2px;}
+:is(#health,dialog.sheet) .stepper button{width: 36px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 11px; background: transparent; color: var(--ink);}
+:is(#health,dialog.sheet) .stepper button:hover{background: var(--surface);}
+:is(#health,dialog.sheet) .stepper .icon{width: 18px; height: 18px;}
+:is(#health,dialog.sheet) .stepper .val{display: flex; flex-direction: column; align-items: center; width: 66px;}
+:is(#health,dialog.sheet) .stepper input{width: 66px; min-height: 26px; padding: 0; text-align: center; border: 0; background: transparent; font-weight: 700; font-size: 16px; border-radius: 6px;}
+:is(#health,dialog.sheet) .stepper input:focus{box-shadow: none; background: var(--surface);}
+:is(#health,dialog.sheet) .stepper .unit{margin-top: -4px; font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em;}
+:is(#health,dialog.sheet) .group-title{margin: 16px 0 2px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);}
+:is(#health,dialog.sheet) .group-title:first-child{margin-top: 2px;}
+:is(#health,dialog.sheet) .sleep-result{min-height: 1.4em; margin-top: 2px; font-size: 0.92rem;}
+:is(#health,dialog.sheet) .sleep-result b{font-size: 1.15rem; font-family: var(--font-display);}
+:is(#health,dialog.sheet) .stats{display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 0 0 16px;}
+:is(#health,dialog.sheet) .stat{padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow);}
+:is(#health,dialog.sheet) .stat b{display: block; font: 700 1.75rem/1.1 var(--font-display);}
+:is(#health,dialog.sheet) .stat b small{font: 600 0.8rem var(--font-body); color: var(--muted);}
+:is(#health,dialog.sheet) .stat span{font-size: 0.78rem; color: var(--muted);}
+:is(#health,dialog.sheet) .bar{height: 10px; border-radius: 99px; background: var(--accent-soft); overflow: hidden; margin: 10px 0 6px;}
+:is(#health,dialog.sheet) .bar > div{height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--warm))); border-radius: 99px; transition: width 0.6s ease;}
+:is(#health,dialog.sheet) .chart-wrap{position: relative;}
+:is(#health,dialog.sheet) .chart-readout{display: flex; align-items: baseline; gap: 10px; min-height: 2.2rem; margin: 2px 0 6px; flex-wrap: wrap;}
+:is(#health,dialog.sheet) .chart-readout b{font: 700 1.8rem/1 var(--font-display);}
+:is(#health,dialog.sheet) svg.chart{width: 100%; height: auto; display: block; touch-action: pan-y; outline-offset: 4px; user-select: none; -webkit-user-select: none;}
+:is(#health,dialog.sheet) svg.chart .grid{stroke: var(--line); stroke-width: 1;}
+:is(#health,dialog.sheet) svg.chart text{fill: var(--muted); font: 10.5px var(--font-body);}
+:is(#health,dialog.sheet) svg.chart .line{fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round;}
+:is(#health,dialog.sheet) svg.chart .dot{fill: var(--surface); stroke: var(--accent); stroke-width: 2.2;}
+:is(#health,dialog.sheet) svg.chart .pace{fill: none; stroke: var(--warm); stroke-width: 2; stroke-dasharray: 5 5;}
+:is(#health,dialog.sheet) svg.chart .cp{fill: var(--warm);}
+:is(#health,dialog.sheet) svg.chart .cross{stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3;}
+:is(#health,dialog.sheet) svg.chart .active{fill: var(--accent); stroke: var(--surface); stroke-width: 3;}
+:is(#health,dialog.sheet) .legend{display: flex; flex-wrap: wrap; gap: 16px; margin-top: 8px; font-size: 0.78rem; color: var(--muted);}
+:is(#health,dialog.sheet) .legend i{display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; border-radius: 2px; background: var(--accent);}
+:is(#health,dialog.sheet) .legend i.p{background: repeating-linear-gradient(90deg, var(--warm) 0 5px, transparent 5px 9px);}
+:is(#health,dialog.sheet) .list-item{display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left;}
+:is(#health,dialog.sheet) .list-item:first-of-type{border-top: 0;}
+:is(#health,dialog.sheet) .list-item .hgrow{flex: 1; min-width: 0;}
+:is(#health,dialog.sheet) .list-item .t{font-weight: 650;}
+:is(#health,dialog.sheet) .list-item .d{font-size: 0.85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+:is(#health,dialog.sheet) .week-bars text{fill: var(--muted); font: 10.5px var(--font-body);}
+:is(#health,dialog.sheet) .week-bars .bar-bg{fill: var(--accent-soft);}
+:is(#health,dialog.sheet) .week-bars .bar-fg{fill: var(--accent);}
+:is(#health,dialog.sheet) details{border-top: 1px solid var(--line);}
+:is(#health,dialog.sheet) details:first-of-type{border-top: 0;}
+:is(#health,dialog.sheet) summary{display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 2px; font-weight: 650; list-style: none; cursor: pointer;}
+:is(#health,dialog.sheet) summary::-webkit-details-marker{display: none;}
+:is(#health,dialog.sheet) summary::after{content: "+"; font-size: 1.4rem; line-height: 1; color: var(--muted); transition: transform 0.2s;}
+:is(#health,dialog.sheet) details[open] summary::after{transform: rotate(45deg);}
+:is(#health,dialog.sheet) .prose{padding: 0 2px 16px; font-size: 0.97rem;}
+:is(#health,dialog.sheet) .prose h4{margin: 16px 0 4px; font-size: 1rem;}
+:is(#health,dialog.sheet) .prose ul{margin: 6px 0 10px; padding-left: 20px;}
+:is(#health,dialog.sheet) .prose li{margin: 5px 0;}
+:is(#health,dialog.sheet) .habit-admin{display: flex; align-items: center; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line);}
+:is(#health,dialog.sheet) .habit-admin:first-of-type{border-top: 0;}
+:is(#health,dialog.sheet) .habit-admin .hgrow{flex: 1; min-width: 0;}
+:is(#health,dialog.sheet) .habit-admin .t{font-weight: 600; line-height: 1.3;}
+:is(#health,dialog.sheet) .habit-admin .d{font-size: 0.8rem; color: var(--muted);}
+:is(#health,dialog.sheet) .habit-admin .icon-btn{width: 38px; height: 40px;}
+:is(#health,dialog.sheet) .label-row{display: flex; align-items: baseline; justify-content: space-between; gap: 10px;}
+:is(#health,dialog.sheet) .label-row label{margin-bottom: 6px;}
+:is(#health,dialog.sheet) .kcal-badge{font-size: 0.8rem; font-weight: 700; color: var(--accent-strong);}
+:is(#health,dialog.sheet) .food-items{display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;}
+:is(#health,dialog.sheet) .food-items:empty{display: none;}
+:is(#health,dialog.sheet) .food-items .chip{font-size: 0.75rem; padding: 2px 9px; font-weight: 650; border: 0;}
+:is(#health,dialog.sheet) .food-items button.chip{cursor: pointer; min-height: 32px; font-family: inherit;}
+:is(#health,dialog.sheet) .food-items .chip.rough{border: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); padding: 1px 8px;}
+:is(#health,dialog.sheet) .sheet-item{margin: 0 0 6px;}
+:is(#health,dialog.sheet) .presets{display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px;}
+:is(#health,dialog.sheet) .presets .btn[aria-pressed="true"]{background: var(--accent-soft); border-color: var(--accent);}
+:is(#health,dialog.sheet) .range-fields{display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px;}
+:is(#health,dialog.sheet) .range-fields .field,:is(#health,dialog.sheet) .range-fields input{min-width: 0; width: 100%;}
+:is(#health,dialog.sheet) .range-fields input{padding-inline: 10px;}
+:is(#health,dialog.sheet) .export-summary{min-height: 2.6em; margin: 0 0 12px; font-size: 0.92rem;}
+:is(#health,dialog.sheet) .export-summary.bad{color: var(--danger);}
+:is(#health,dialog.sheet) .btn:disabled{opacity: 0.4; cursor: default;}
+:is(#health,dialog.sheet) .choices{display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 16px;}
+:is(#health,dialog.sheet) .choice{flex-direction: column; align-items: flex-start; gap: 0; width: 100%; min-height: 56px; padding: 8px 14px; text-align: left; line-height: 1.25;}
+:is(#health,dialog.sheet) .choice small{font-weight: 600; color: var(--muted);}
+:is(#health,dialog.sheet) .exact{display: flex; gap: 10px; align-items: flex-start; margin: 0 0 8px;}
+:is(#health,dialog.sheet) .exact .field{flex: 1; margin: 0;}
+:is(#health,dialog.sheet) .exact .btn{margin-top: 26px; flex: none;}
+:is(#health,dialog.sheet) .sheet-body > .btn.block{margin-top: 10px;}
+:is(#health,dialog.sheet) .stats.tight{grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;}
+:is(#health,dialog.sheet) .stats.tight .stat{padding: 12px 10px;}
+:is(#health,dialog.sheet) .stats.tight .stat b{font-size: 1.35rem;}
+:is(#health,dialog.sheet) details summary.small{cursor: pointer; color: var(--muted);}
+dialog.sheet{width: min(520px, 100vw); max-width: 100vw; max-height: 92dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 26px 26px 0 0;
+  background: var(--surface); color: var(--ink); box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.25); overflow: auto;
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);}
+dialog.sheet::backdrop{background: rgba(10, 18, 15, 0.5); backdrop-filter: blur(2px);}
+:is(#health,dialog.sheet) .sheet-head{display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 4px 20px;}
+:is(#health,dialog.sheet) .sheet-head h2{font-size: 1.3rem;}
+:is(#health,dialog.sheet) .sheet-body{padding: 8px 20px calc(24px + env(safe-area-inset-bottom));}
+@media (min-width: 640px){dialog.sheet{margin: auto; border-radius: 26px;}}
+.toast{position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); z-index: 60; max-width: 90vw;
+  padding: 12px 18px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 0.92rem; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 14px); transition: opacity 0.25s, transform 0.25s;}
+.toast.show{opacity: 1; transform: translate(-50%, 0);}
+@media (min-width: 900px){.toast{bottom: 28px;}}
+/* Peach Pit tuning */
+#health .view>*{animation:none}
+#health .hcard{background:#ffffffc7;backdrop-filter:blur(14px);border:1px solid #fff}
+#health .tabs{align-self:flex-start;background:#ffffffc7;border-radius:99px;padding:5px;box-shadow:var(--shadow)}
+#health .tabs button{border-radius:99px;min-height:40px;padding:0 22px;font-size:15px}
+#health .tabs button[aria-pressed=true]{background:var(--ink);color:#FFF1EA}
+#health .btn{border-radius:99px;align-self:auto}
+#health .btn:hover,dialog.sheet .btn:hover{background:var(--accent-strong)}
+#health .btn.ghost:hover,dialog.sheet .btn.ghost:hover{background:var(--accent-soft)}
+#health .stats{margin-bottom:16px}
+#health .hcard label:not(.label){flex-direction:column}
+#health .hcard.nightcard{background:radial-gradient(#fff9 1px,transparent 1.6px) 0 0/46px 46px,linear-gradient(160deg,#2c2a63,#6a5aa8);color:#fff;--muted:#dcd6ff;--mute:#dcd6ff}
+#health .nightcard h2,#health .nightcard .num b{color:#fff}
+#health .nightcard .chip{color:#43261f;background:#fff;font-weight:600}
+#health .nightcard .chip[aria-pressed=true]{background:#ffd36e}
+#health .nightcard input[type=time]{color:#43261f;background:#fff;padding:8px}
+#health .nightcard .times label{color:#fff}
+#health .nightcard .set>label:last-of-type{display:none}
+#health .nightcard .set>label{color:#fff}
+#health .nightcard input[type=number]{color:#43261f;background:#fff}
+#health .hcard.aqua{background:linear-gradient(160deg,#e3f7ff,#a9dcff);display:flex;flex-direction:column;align-items:center;gap:8px}
+#health .hcard.leafy{background:linear-gradient(160deg,#effbe4,#bfe8a8)}
+#health .pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:stretch}
+#health .seg-row{display:flex;gap:6px;flex-wrap:wrap}
+#health .addrow select,#health .addrow input{min-height:44px}
+#health .stars{margin-bottom:12px}
+#health .bars{margin:12px 0}
+#health .cols{display:flex;flex-direction:column}
+#health .cols>div{display:contents}
+@media(min-width:1100px){#health .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}#health .cols>div{display:block;min-width:0}}
+.toast:not(#toast){animation:none}
+#toast{opacity:0;pointer-events:none;white-space:normal;text-align:center;max-width:90vw}
+#toast.show{opacity:1}
+#health .hide,dialog.sheet .hide{display:none}
+#health .muted,dialog.sheet .muted{color:var(--muted)}
+#health .small,dialog.sheet .small{font-size:.85rem}
+#health .hcard label.btn{flex-direction:row}
+dialog.sheet .btn{border-radius:99px;align-self:auto}
+#health .card-head h2{display:flex;align-items:center;gap:8px}

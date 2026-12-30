@@ -85,14 +85,7 @@ calendar(){const y=month.getFullYear(),m=month.getMonth(),lead=(new Date(y,m,1).
  return banner("calendar","Calendar",month.toLocaleDateString("en-GB",{month:"long",year:"numeric"}),["🗓️","📌","⏰","🎈"],`<div class="seg">${btn("month","‹ Previous",'data-id="-1"')}${btn("month","Next ›",'data-id="1"')}</div>`)+
  `<div class="g31">${panel("Month","✓ counts habits done",`<div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span>${d}</span>`).join("")}${cells}</div>`)}${panel(nice(pick,{weekday:"long",day:"numeric",month:"long"}),"",`<ul class="list">${due.map(taskRow).join("")||"<li>No plans for this day.</li>"}</ul>${form("event",field("text","Plan something","required maxlength=140")+`<button class="btn">Add</button>`)}`)}</div>`},
 
-health(){const t=ago(0),d=day(t),g=s.targets,week=[6,5,4,3,2,1,0].map(ago),mine=s.workouts.filter(w=>w.date>=ago((new Date().getDay()+6)%7));
- const wp=Math.min(100,d.water/g.water*100),score=Math.round((wp+Math.min(100,d.sleep/g.sleep*100)+Math.min(100,d.steps/g.steps*100))/3);
- return banner("health","Health",score>=100?"Every ring is full. Look at you! 🎉":score?`${score}% of today's care done. Keep going!`:"Fill the glass, log your sleep, take a walk.",["💧","🌙","👟","🍎"])+`
- <div class="g13">${panel("Water","tap the glass",`<button type="button" class="glass" data-a="water" data-id="1" aria-label="Add a glass"><i style="height:${wp}%"></i><b>🍋</b></button><p class="num"><b>${d.water}</b> of ${g.water} glasses</p><div class="drops">${Array.from({length:g.water},(_,i)=>`<span class="${i<d.water?"on":""}">💧</span>`).join("")}</div>${btn("water","Undo",'data-id="-1"')}`,"mid aqua")}
- ${panel("Sleep","click the clock, or type",sleepClock(d),"nightcard")}</div>
- <div class="g2">${panel("Steps",d.steps>=g.steps?"Goal reached! 🏅":`${(g.steps-d.steps).toLocaleString()} to go`,`<div class="trail"><i style="left:${Math.min(100,d.steps/g.steps*100)}%">🚶‍♀️</i><em>🏁</em></div><p class="num"><b>${d.steps.toLocaleString()}</b> of ${g.steps.toLocaleString()} steps</p><div class="seg">${btn("steps","+500",'data-id="500"')}${btn("steps","+1,000",'data-id="1000"')}${btn("steps","+2,500",'data-id="2500"')}${btn("steps","Reset",'data-id="0"')}</div>${form("steps",field("n","Or type today's steps","type=number min=0 required")+`<button class="btn">Set</button>`)}`,"leafy")}
- ${panel("Workouts",`${mine.length} of ${g.workouts} this week`,`<div class="stars">${Array.from({length:Math.max(g.workouts,mine.length)},(_,i)=>`<span class="${i<mine.length?"on":""}">⭐</span>`).join("")}</div>`+form("workout",`<div class="pick">${[["🚶‍♀️","Walk"],["🏃‍♀️","Run"],["🏋️‍♀️","Gym"],["🧘‍♀️","Yoga"],["🤸‍♀️","Pilates"],["💃","Dance"],["🚴‍♀️","Cycle"],["🏠","Home"]].map(([e,v],i)=>`<label><input type="radio" name="kind" value="${v}" ${i?"":"checked"}><span><b>${e}</b>${v}</span></label>`).join("")}</div><select name="min" aria-label="Minutes">${[10,15,30,45,60,90].map(v=>`<option value="${v}" ${v===30?"selected":""}>${v} min</option>`).join("")}</select><button class="btn">Log workout</button>`)+`<ul class="list">${mine.map(w=>`<li><span>${nice(w.date,{weekday:"short"})}: ${esc(w.kind)}, ${+w.min} min</span>${x("delworkout",w.id,w.kind)}</li>`).join("")}</ul>`,"sunny")}</div>
- ${panel("This week","sleep and water",`<div class="bars">${week.map(k=>`<div><span><i class="sl" style="height:${Math.min(100,day(k).sleep/12*100)}%" title="${day(k).sleep} h sleep"></i><i class="wt" style="height:${Math.min(100,day(k).water/g.water*100)}%" title="${day(k).water} glasses"></i></span>${nice(k,{weekday:"short"})}</div>`).join("")}</div><p class="key"><i class="sl"></i>Sleep <i class="wt"></i>Water</p>`)}`},
+health(){return ""}, // drawn by health/index.js
 
 goals(){const done=s.goals.filter(g=>g.steps.length&&g.steps.every(q=>q.done));
  return banner("goals","Goals",s.goals.length?`${s.goals.length} ${s.goals.length===1?"mountain":"mountains"} to climb, ${done.length} conquered.`:"Which mountain are you climbing in 2027?",["🏔️","🚩","🏆","✨"])+
@@ -130,10 +123,10 @@ reset(){const k=ago(0).slice(0,7),r=s.resets[k]||{},pm=live().reduce((a,h)=>a+h.
  `<div class="g2">${[["wins","What went well?"],["hard","What was hard?"],["drop","What will you let go?"],["focus","One focus for next month"]].map(([f,q])=>panel(q,"",`<textarea rows="5" data-c="reset" data-id="${f}" aria-label="${q}">${esc(r[f])}</textarea>`)).join("")}</div>`},
 
 settings(){const g=s.targets;return banner("reset","Settings","Saved on this laptop only.",["⚙️","🍑","🎨","🔒"])+panel("You","",form("me",`<label>Your name${field("name","Name",`value="${esc(s.name)}" maxlength=30`)}</label><label>Word for the year${field("word","Word",`value="${esc(s.word)}" maxlength=20`)}</label><button class="btn">Save</button>`))+
- panel("Daily targets","",form("targets",[["water","Glasses of water"],["sleep","Hours of sleep"],["steps","Steps"],["workouts","Workouts a week"],["saveGoal","Savings goal (Rs)"]].map(([k,l])=>`<label>${l}<input type="number" min="1" name="${k}" value="${+(k==="saveGoal"?s.saveGoal:g[k])}" required></label>`).join("")+`<button class="btn">Save targets</button>`))+
+ panel("Daily targets","",form("targets",[["sleep","Hours of sleep"],["workouts","Workouts a week"],["saveGoal","Savings goal (Rs)"]].map(([k,l])=>`<label>${l}<input type="number" min="1" name="${k}" value="${+(k==="saveGoal"?s.saveGoal:g[k])}" required></label>`).join("")+`<button class="btn">Save targets</button>`))+
  panel("Keep a copy","","<p>Clearing your browser data removes everything, so download a backup now and then.</p><a class='btn' href='backup.html'>Go to Backup</a>")}
 };
-const route=()=>PAGES[location.hash.slice(1)]?location.hash.slice(1):"today";
+const route=()=>{const p=location.hash.slice(1).split("/")[0];return PAGES[p]?p:"today"};
 function render(){const a=document.activeElement,key=a&&a.dataset&&a.dataset.a?`[data-a="${a.dataset.a}"]${a.dataset.id?`[data-id="${CSS.escape(a.dataset.id)}"]`:""}`:null;
  view.innerHTML=PAGES[route()]();document.title=({today:"Today",money:"Money",vision:"Vision board",year:"Year in dots",reset:"Monthly reset"}[route()]||route()[0].toUpperCase()+route().slice(1))+" · Peach Pit";
  if(key)view.querySelector(key)?.focus({preventScroll:true});fresh=false}
@@ -168,7 +161,7 @@ view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.
  if(k==="content"&&v.title)s.content.push({id:id(),...v,col:0});
  if(k==="note"&&v.text)add(e.submitter?.name==="word"?"word":"note",{text:v.text});
  if(k==="me"){s.name=v.name;s.word=v.word}
- if(k==="targets"){for(const n of["water","sleep","steps","workouts"])s.targets[n]=+v[n];s.saveGoal=+v.saveGoal}
+ if(k==="targets"){for(const n of["sleep","workouts"])s.targets[n]=+v[n];s.saveGoal=+v.saveGoal}
  f.reset();save()});
 // vision board dragging
 let drag=null,grow=null;
