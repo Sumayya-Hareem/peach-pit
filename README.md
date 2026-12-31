@@ -10,7 +10,7 @@ A small, private home for your ideas: the finished ones, the half-done ones and 
 |---|---|
 | Today | Tick habits and tasks, and watch your peach tree grow |
 | Calendar | Plan tasks by date |
-| Health | Log water, sleep, steps and workouts |
+| Health | Habits, sleep clock, water, steps, food and calorie estimate, workouts, weigh-ins with charts, and a simple plan (the Steady tracker, built in) |
 | Goals | Break goals into small steps |
 | Money | Savings jar, monthly budget and no-spend days |
 | Content | Move posts from idea to published |

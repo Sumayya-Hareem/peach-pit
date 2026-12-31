@@ -87,3 +87,15 @@ textarea{resize:vertical}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}.confetti i{position:absolute;top:-14px;width:10px;height:15px;border-radius:3px;background:var(--c);animation:drop 2s cubic-bezier(.3,.6,.6,1) forwards}@keyframes drop{to{transform:translate(var(--x),105vh) rotate(720deg)}}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:12px 24px;font-weight:700;z-index:10;box-shadow:0 12px 30px #0004;white-space:nowrap}
 @media(max-width:760px){.banner{padding:22px}.banner .float span:nth-child(n+2){display:none}.banner .float span{opacity:.4}.banner{flex-direction:column;align-items:flex-start;gap:10px}.banner>.seg{margin:0}.pick{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pills a{background:#fff;color:inherit;text-decoration:none;border-radius:99px;padding:8px 16px;font-weight:700;box-shadow:0 6px 16px #0002;pointer-events:auto}
+.pills a:hover{transform:translateY(-1px)}
+.days{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin-bottom:12px}
+.days button{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:6px 8px;border:1px solid var(--line);border-radius:14px;background:#fff;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.days button small{font-weight:400}
+.days button[aria-pressed=true]{background:#43261f;color:#fff1ea;border-color:#43261f}
+.days label{margin-left:8px;font-size:13px}
+.backfill{display:flex;gap:10px;align-items:center;margin:0 0 12px}
+table.pts{width:100%;border-collapse:collapse;text-align:left}
+table.pts th,table.pts td{padding:9px 6px;border-bottom:1px solid var(--line)}
+table.pts tr.you{background:#ffe3d8;font-weight:700}
+.banner .btn{position:relative;z-index:2}
