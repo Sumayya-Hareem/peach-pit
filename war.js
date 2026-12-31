@@ -15,17 +15,19 @@ function duel(box, mine, his) {
 }
 
 function show(score) {
-  let today = todayPK();
-  if (Number(today.slice(0, 4)) !== score.year) today = score.year + "-12-31";
+  const today = todayPK(), year = Number(today.slice(0, 4));
+  // A new year starts from zero, even before the first score of that year arrives.
+  if (year > score.year) score = { ...score, year, warmup: false, players: { me: { days: {} }, him: { days: {} } } };
   const me = stats(score.players.me.days, today), him = stats(score.players.him.days, today);
   const when = new Date(score.updated).toLocaleString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
   $("line").textContent = (score.warmup ? `Warm-up: ${score.year} numbers. The war starts 1 January 2027. ` : "") + `Score updated ${when}.`;
 
   $("today").classList.toggle("done", me.today > 0);
-  $("tcount").textContent = me.today;
-  $("thead").textContent = me.today >= DAILY ? "Today's target is done" : me.today ? "Streak is safe for today" : "Nothing counted yet today";
-  $("tnote").textContent = `Current streak: ${me.streak} ${me.streak === 1 ? "day" : "days"}. ` +
-    (me.today >= DAILY ? "Anything more is bonus." : `${DAILY - me.today} more to reach ${DAILY}.`);
+  $("tcount").textContent = me.streak;
+  $("thead").textContent = `${me.streak === 1 ? "day" : "days"} in a row`;
+  $("tnote").textContent = `${me.today} ${me.today === 1 ? "commit" : "commits"} today. ` +
+    (me.today >= DAILY ? "Today's target is done." : me.today ? `Streak is safe. ${DAILY - me.today} more to reach ${DAILY}.` :
+      me.streak ? "Commit before midnight to keep the streak." : "One commit starts a streak.");
 
   duel("commits", me.total, him.total);
   duel("streaks", me.best, him.best);
