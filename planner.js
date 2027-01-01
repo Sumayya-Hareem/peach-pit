@@ -78,7 +78,7 @@ view.addEventListener("click",e=>{const c=e.target.closest("#clock");if(!c)retur
 // little celebrations
 function party(big){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const box=document.body.appendChild(document.createElement("div"));box.className="confetti";
  box.innerHTML=Array.from({length:big?90:30},()=>`<i style="left:${Math.random()*100}%;--c:${["#ff8a65","#ffd54f","#81c784","#64b5f6","#ba68c8","#f06292"][Math.random()*6|0]};animation-delay:${Math.random()*.4}s;--x:${Math.random()*200-100}px"></i>`).join("");setTimeout(()=>box.remove(),2600)}
-function cheer(text){document.querySelector(".toast")?.remove();const t=document.body.appendChild(document.createElement("div"));t.className="toast";t.setAttribute("role","status");t.textContent=text;setTimeout(()=>t.remove(),2600)}
+function cheer(text){document.querySelector(".toast:not(#toast)")?.remove();const t=document.body.appendChild(document.createElement("div"));t.className="toast";t.setAttribute("role","status");t.textContent=text;setTimeout(()=>t.remove(),2600)}
 const PAGES={
 today(){const h=new Date().getHours(),t=ago(0),all=live(),done=all.filter(q=>q.done.includes(t)).length,total=ticks(),st=stageOf(total),next=STAGES[st+1];
  const hd=habitDay(),past=hd!==t,hdone=all.filter(q=>q.done.includes(hd)).length,shown=all.filter(q=>hfilter==="all"||(hfilter==="done")===q.done.includes(hd));
