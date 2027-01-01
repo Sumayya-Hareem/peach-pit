@@ -58,13 +58,20 @@ function mergeHealth(x){if(!x||!x.days||!x.settings)return;const h=read("pit.hea
  h.days={...x.days,...h.days};const have=new Set((h.weights||[]).map(w=>w.date));h.weights=[...h.weights||[],...(x.weights||[]).filter(w=>!have.has(w.date))].sort((a,b)=>a.date<b.date?-1:1);
  h.habits=[...h.habits||[],...(x.habits||[]).filter(q=>!(h.habits||[]).some(y=>y.id===q.id))];
  localStorage.setItem("pit.health",JSON.stringify(h))}
+function mergeWallet(x){if(!x||!Array.isArray(x.accounts)||!Array.isArray(x.entries)||!x.sections||!x.debts)return;const w=read("pit.wallet");
+ if(!w||!(w.entries.length||w.debts.owed.length||w.debts.owe.length||w.accounts.some(a=>a.start)))return localStorage.setItem("pit.wallet",JSON.stringify({...x,meta:{...x.meta,lock:w?.meta?.lock||null}}));
+ const add=(a,b)=>[...a,...(b||[]).filter(q=>!a.some(y=>y.id===q.id))];
+ for(const k of["accounts","entries","quick"])w[k]=add(w[k]||[],x[k]);
+ for(const k of["income","expense"])w.sections[k]=add(w.sections[k],x.sections[k]);
+ for(const k of["owed","owe"])w.debts[k]=add(w.debts[k],x.debts[k]);
+ localStorage.setItem("pit.wallet",JSON.stringify(w))}
 function mergeWar(x){if(!Array.isArray(x))return;const t=read("war.tasks")||[];for(const k of x)if(k&&!t.some(y=>y.text===k.text))t.push({text:String(k.text),done:!!k.done});localStorage.setItem("war.tasks",JSON.stringify(t))}
 if(page==="backup"){
- $("imp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.ideas))throw 0;mergeToday(j.today);mergeHealth(j.health);mergeWar(j.tasks);let k=0;
+ $("imp").onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!Array.isArray(j.ideas))throw 0;mergeToday(j.today);mergeHealth(j.health);mergeWallet(j.wallet);mergeWar(j.tasks);let k=0;
    for(const x of j.ideas){if(!x||!/^[\w-]+$/.test(x.id)||data[x.id]?.edited)continue;
     data[x.id]=x.gone?{id:x.id,gone:true,edited:true}:{id:x.id,title:String(x.title),note:String(x.note||""),cat:C.includes(x.cat)?x.cat:C[0],status:x.status in S?x.status:"todo",unsure:!!x.unsure,carry:!!x.carry,edited:!!x.edited};k++}
    persist();$("msg").textContent=`Imported ${k} ideas, plus any habits and tasks in the file.`}catch(err){$("msg").textContent="That file isn't a Peach Pit list. Choose the .json file."}e.target.value=""};
- $("exp").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify({ideas:Object.values(data),today:read("pit.today"),tasks:read("war.tasks"),health:read("pit.health")},null,1)],{type:"application/json"})),download:"peach-pit-backup.json"});a.click();$("msg").textContent="Saved peach-pit-backup.json to your downloads."}}
+ $("exp").onclick=()=>{const a=el("a",{href:URL.createObjectURL(new Blob([JSON.stringify({ideas:Object.values(data),today:read("pit.today"),tasks:read("war.tasks"),health:read("pit.health"),wallet:read("pit.wallet")},null,1)],{type:"application/json"})),download:"peach-pit-backup.json"});a.click();$("msg").textContent="Saved peach-pit-backup.json to your downloads."}}
 addEventListener("storage",e=>{if(e.key===KEY){data=JSON.parse(e.newValue)||{};render()}});
 render();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
