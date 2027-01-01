@@ -120,13 +120,7 @@ goals(){const done=s.goals.filter(g=>tally(g.steps).p===100);
   <p class="pct"><b>${p}%</b> ${p===100?"You did it! 🎉":n?`${k} of ${n} done`:"Add your first sub-goal"}${left===null?"":left<0?", past the target date":`, ${left} days left`}</p></div>
   <div><h3>Sub-goals</h3><ul class="subs">${g.steps.map(subGoal).join("")}</ul>${form("sub",field("text","Add a sub-goal","required maxlength=100")+`<button class="btn">Add sub-goal</button>`,`data-id="${esc(g.id)}"`)}</div></div></section>`}).join("")}</div>`},
 
-money(){const m=ago(0).slice(0,7),mine=s.money.filter(q=>q.date.startsWith(m)),inc=mine.filter(q=>q.type==="in").reduce((a,q)=>a+q.amount,0),out=mine.filter(q=>q.type==="out").reduce((a,q)=>a+q.amount,0),saved=s.savings.reduce((a,q)=>a+q.amount,0),p=Math.max(0,Math.min(100,saved/(s.saveGoal||1)*100));
- const spentDays=new Set(mine.filter(q=>q.type==="out").map(q=>+q.date.slice(8))),today=new Date().getDate(),days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
- return banner("money","Money",`Make ${new Date().toLocaleDateString("en-GB",{month:"long"})} count.`,["💰","🪙","🐷","💎"])+`<div class="g13">
- ${panel("Savings jar",`goal ${rs(s.saveGoal)}`,`<div class="jar"><i style="height:${p}%"></i></div><p class="num"><b>${rs(saved)}</b><br>${Math.round(p)}% of your goal</p>${form("save",field("amount","Amount","type=number required")+`<button class="btn">Add</button>`)}<small>Use a minus sign to take money out.</small>`,"mid")}
- ${panel("This month",`${rs(inc-out)} left`,`<div class="io"><div>In<b>${rs(inc)}</b></div><div>Out<b>${rs(out)}</b></div></div>${form("money",field("label","What was it?","required maxlength=60")+field("amount","Amount","type=number min=1 required")+`<select name="type" aria-label="In or out"><option value="out">Spent</option><option value="in">Received</option></select><select name="cat" aria-label="Category">${Object.keys(s.budget).map(c=>`<option>${esc(c)}</option>`).join("")}</select><button class="btn">Add</button>`)}<ul class="list">${mine.slice(-6).reverse().map(q=>`<li><span>${esc(q.label)}</span><b class="${q.type}">${q.type==="in"?"+":"−"} ${rs(q.amount)}</b>${x("delmoney",q.id,q.label)}</li>`).join("")||"<li>Nothing logged this month.</li>"}</ul>`)}</div>
- <div class="g2">${panel("Budget","change a limit any time",Object.entries(s.budget).map(([c,lim])=>{const u=mine.filter(q=>q.type==="out"&&q.cat===c).reduce((a,q)=>a+q.amount,0);return `<div class="bud"><span>${esc(c)}</span><div class="track ${u>lim?"over":""}"><i style="width:${Math.min(100,u/(lim||1)*100)}%"></i></div><small>${rs(u)} of</small><input type="number" value="${+lim}" data-c="budget" data-id="${esc(c)}" aria-label="${esc(c)} limit"></div>`}).join(""))}
- ${panel("No-spend days",`${Array.from({length:today},(_,i)=>i+1).filter(d=>!spentDays.has(d)).length} so far`,`<div class="nsd">${Array.from({length:days},(_,i)=>`<span class="${i+1>today?"":spentDays.has(i+1)?"spent":"free"}">${i+1}</span>`).join("")}</div><p>Green days are the ones with no spending logged.</p>`)}</div>`},
+money(){return ""}, // drawn by money.js
 
 content(){const cols=["Idea","Drafting","Ready","Posted"];
  return banner("content","Content","From a spark to posted.",["🎬","✍️","📸","🚀"])+panel("New piece","",form("content",field("title","What is it about?","required maxlength=100")+`<select name="where" aria-label="Where">${["LinkedIn","Instagram","YouTube","Book","Other"].map(v=>`<option>${v}</option>`).join("")}</select>`+field("date","Publish date","type=date")+`<button class="btn">Add</button>`))+
@@ -145,7 +139,7 @@ reset(){const k=ago(0).slice(0,7),r=s.resets[k]||{},pm=live().reduce((a,h)=>a+h.
  `<div class="g2">${[["wins","What went well?"],["hard","What was hard?"],["drop","What will you let go?"],["focus","One focus for next month"]].map(([f,q])=>panel(q,"",`<textarea rows="5" data-c="reset" data-id="${f}" aria-label="${q}">${esc(r[f])}</textarea>`)).join("")}</div>`},
 
 settings(){const g=s.targets;return banner("reset","Settings","Saved on this laptop only.",["⚙️","🍑","🎨","🔒"])+panel("You","",form("me",`<label>Your name${field("name","Name",`value="${esc(s.name)}" maxlength=30`)}</label><label>Word for the year${field("word","Word",`value="${esc(s.word)}" maxlength=20`)}</label><button class="btn">Save</button>`))+
- panel("Daily targets","",form("targets",[["sleep","Hours of sleep"],["workouts","Workouts a week"],["saveGoal","Savings goal (Rs)"]].map(([k,l])=>`<label>${l}<input type="number" min="1" name="${k}" value="${+(k==="saveGoal"?s.saveGoal:g[k])}" required></label>`).join("")+`<button class="btn">Save targets</button>`))+
+ panel("Daily targets","",form("targets",[["sleep","Hours of sleep"],["workouts","Workouts a week"]].map(([k,l])=>`<label>${l}<input type="number" min="1" name="${k}" value="${+g[k]}" required></label>`).join("")+`<button class="btn">Save targets</button>`))+
  panel("Keep a copy","","<p>Clearing your browser data removes everything, so download a backup now and then.</p><a class='btn' href='backup.html'>Go to Backup</a>")}
 };
 const route=()=>{const p=location.hash.slice(1).split("/")[0];return PAGES[p]?p:"today"};
@@ -163,7 +157,7 @@ const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:
  delstep:i=>{for(const g of s.goals)for(const q of g.steps)if(q.steps?.some(z=>z.id===i)){q.steps=q.steps.filter(z=>z.id!==i);q.done=q.steps.length>0&&q.steps.every(z=>z.done);if(!q.steps.length)breaking.add(q.id)}},
  dream:i=>{const[,area,title]=DREAMS[i];if(s.goals.some(g=>g.title===title)){cheer("Already on your list 🚩");return}s.goals.push({id:id(),title,area,by:"",steps:[]});party();cheer("New mountain added. What is step one?")},
  hand:i=>{hand=i},ampm:()=>{const v=mins(day(ago(0))[hand]);setSleep(hand,hm((v+720)%1440))},zoom:i=>{const q=s.board.find(b=>b.id===picked);if(q)q.z=Math.max(.4,Math.min(5,(q.z||1)*(+i>0?1.25:.8)))},
- delmoney:i=>drop("money",i),move:(i,b)=>s.content.find(q=>q.id===i).col+=+b.dataset.v,delcontent:i=>drop("content",i),sticker:i=>add("sticker",{text:i}),delpick:()=>{drop("board",picked);picked=null}};
+ move:(i,b)=>s.content.find(q=>q.id===i).col+=+b.dataset.v,delcontent:i=>drop("content",i),sticker:i=>add("sticker",{text:i}),delpick:()=>{drop("board",picked);picked=null}};
 function add(kind,o){const n=s.board.length;s.board.push({id:id(),kind,x:4+(n*23)%72,y:20+(n*67)%330,r:(n*37)%9-4,...o})}
 view.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.type==="checkbox")return;const r=ACT[b.dataset.a](b.dataset.id,b);if(r!==STOP)save()});
 view.addEventListener("change",async e=>{const t=e.target,c=t.dataset.c;
@@ -171,7 +165,6 @@ view.addEventListener("change",async e=>{const t=e.target,c=t.dataset.c;
  if(c==="sleep"){const d=ago(0);s.health[d]={...day(d),sleep:Math.max(0,Math.min(16,+t.value||0)),bed:"",wake:""};save()}
  if(c==="bed"||c==="wake"){setSleep(c,t.value);save()}
  if(c==="hday"){hday=t.value&&t.value<ago(0)?t.value:null;render()}
- if(c==="budget"){s.budget[t.dataset.id]=+t.value||0;save()}
  if(c==="reset"){const k=ago(0).slice(0,7);s.resets[k]={...s.resets[k],[t.dataset.id]:t.value};store()}
  if(c==="photo"){for(const f of t.files){try{const img=await createImageBitmap(f),k=Math.min(1,700/Math.max(img.width,img.height)),cv=Object.assign(document.createElement("canvas"),{width:img.width*k,height:img.height*k});cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);add("photo",{src:cv.toDataURL("image/jpeg",.8)});if(!store()){s.board.pop();break}}catch(err){alert("Couldn't read "+f.name+". Try a JPG or PNG.")}}render()}});
 view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f)),t=ago(0),k=f.dataset.f;for(const n in v)v[n]=v[n].trim();
@@ -183,12 +176,10 @@ view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.
  if(k==="goal"&&v.title)s.goals.push({id:id(),...v,steps:[]});
  if(k==="sub"&&v.text)s.goals.find(g=>g.id===f.dataset.id).steps.push({id:id(),text:v.text,done:false});
  if(k==="step"&&v.text){const q=findSub(f.dataset.id);q.steps=[...q.steps||[],{id:id(),text:v.text,done:false}];q.done=false}
- if(k==="money"&&+v.amount>0)s.money.push({id:id(),date:t,...v,amount:+v.amount});
- if(k==="save"&&+v.amount)s.savings.push({id:id(),date:t,amount:+v.amount});
  if(k==="content"&&v.title)s.content.push({id:id(),...v,col:0});
  if(k==="note"&&v.text)add(e.submitter?.name==="word"?"word":"note",{text:v.text});
  if(k==="me"){s.name=v.name;s.word=v.word}
- if(k==="targets"){for(const n of["sleep","workouts"])s.targets[n]=+v[n];s.saveGoal=+v.saveGoal}
+ if(k==="targets"){for(const n of["sleep","workouts"])s.targets[n]=+v[n]}
  f.reset();save();
  if(k==="sub"||k==="step")view.querySelector(`[data-f="${k}"][data-id="${CSS.escape(f.dataset.id)}"] input`)?.focus({preventScroll:true})});
 // vision board dragging

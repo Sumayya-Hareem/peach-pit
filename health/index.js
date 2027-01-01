@@ -49,7 +49,7 @@ async function boot() {
     const [top, name = 'today', arg] = location.hash.slice(1).split('/');
     const on = top === 'health';
     page.hidden = !on;
-    planner.hidden = on;
+    planner.hidden = on || top === 'money'; // money.js draws that page
     if (!on) return;
     const tab = ROUTES[name] ? name : 'today';
     shownDay = toISO(now());
