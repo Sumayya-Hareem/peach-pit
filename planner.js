@@ -41,6 +41,18 @@ const taskRow=t=>`<li class="${t.done?"done":""}"><label><input type="checkbox" 
 const banner=(k,title,sub,art,right="")=>`<header class="banner b-${k}"><div><h1>${title}</h1><p>${sub}</p></div>${right}<div class="float" aria-hidden="true">${art.map(a=>`<span>${a}</span>`).join("")}</div></header>`;
 const AREAS=[["💪","Health"],["📚","Studies"],["💼","Job"],["🌱","Personal growth"],["🛠️","Build"]];
 const DREAMS=[["🎓","Studies","Get into an MS programme"],["🐍","Studies","Get fluent in Python"],["🀄","Personal growth","Hold a chat in Mandarin"],["🚀","Build","Ship a side project"],["📖","Personal growth","Finish writing a book"],["💪","Health","Move every day"]];
+// goals: a whole goal, its sub-goals (kept in g.steps), and optional steps under each sub-goal.
+// Every step counts once; a sub-goal with no steps counts once by itself.
+const parts=q=>q.steps?.length?q.steps:[q];
+const tally=list=>{const all=list.flatMap(parts),k=all.filter(q=>q.done).length;return{k,n:all.length,p:all.length?Math.floor(k/all.length*100):0}};
+const breaking=new Set(); // sub-goals with the "add a step" box open
+const stepBox=q=>`<li class="${q.done?"done":""}"><label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span>${esc(q.text)}</span></label>${x("delstep",q.id,q.text)}</li>`;
+function subGoal(q){const has=q.steps?.length,t=tally([q]),open=has||breaking.has(q.id);
+ return `<li class="sub ${t.p===100?"done":""}"><div class="sub-head">${has?`<b class="sub-name">${esc(q.text)}</b><em>${t.k} of ${t.n} steps, ${t.p}%</em>`:`<label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span class="sub-name">${esc(q.text)}</span></label>${open?"":btn("breakdown","Break into steps",`data-id="${esc(q.id)}"`)}`}${x("delsub",q.id,q.text)}</div>
+ ${has?`<div class="track"><i style="width:${t.p}%"></i></div><ul class="list">${q.steps.map(stepBox).join("")}</ul>`:""}${open?form("step",field("text","Add a step","required maxlength=100")+`<button class="btn">Add step</button>`,`data-id="${esc(q.id)}"`):""}</li>`}
+function celebrate(g,q){if(tally(g.steps).p===100){party(true);cheer("Summit reached! 🏆")}else{party();cheer(tally([q]).p===100?"Sub-goal done! 🎉":"Higher up the mountain 🧗‍♀️")}}
+const findSub=i=>s.goals.flatMap(g=>g.steps).find(q=>q.id===i);
+
 // sleep clock: a 12 hour dial you can click
 let hand="bed";
 const mins=v=>v?+v.slice(0,2)*60+ +v.slice(3):null;
@@ -97,16 +109,16 @@ level(){const p=points(),L=level(p),into=p%LEVEL,rows=[["Habit ticked",10,s.habi
  `<div class="g2">${panel("How you earn points","",`<table class="pts"><tr><th>What you do</th><th>Points</th><th>So far</th><th>Total</th></tr>${rows.map(([n,w,c])=>`<tr><td>${n}</td><td>${w}</td><td>${c}</td><td>${(w*c).toLocaleString()}</td></tr>`).join("")}</table><p>Unticking something takes its points back. Ticks on the Health page don't count towards levels.</p>`)}
  ${panel("Levels","",`<table class="pts"><tr><th>Level</th><th>Points needed</th></tr>${[0,1,2,3,4,5].map(k=>Math.max(1,L-2)+k).map(n=>`<tr class="${n===L?"you":""}"><td>${n}${n===L?" (you)":""}</td><td>${((n-1)*LEVEL).toLocaleString()}</td></tr>`).join("")}</table>`)}</div>`},
 
-goals(){const done=s.goals.filter(g=>g.steps.length&&g.steps.every(q=>q.done));
+goals(){const done=s.goals.filter(g=>tally(g.steps).p===100);
  return banner("goals","Goals",s.goals.length?`${s.goals.length} ${s.goals.length===1?"mountain":"mountains"} to climb, ${done.length} conquered.`:"Which mountain are you climbing in 2027?",["🏔️","🚩","🏆","✨"])+
  `<div class="dream">${DREAMS.map(([e,a,t],i)=>`<button type="button" data-a="dream" data-id="${i}" style="--a:${TINTS[i][0]};--b:${TINTS[i][1]}"><b>${e}</b><span>${t}</span><small>${a}</small></button>`).join("")}</div>`+
  panel("Dream up your own","",form("goal",field("title","I want to…","required maxlength=100")+`<select name="area" aria-label="Area">${AREAS.map(([e,a])=>`<option value="${a}">${e} ${a}</option>`).join("")}</select>`+field("by","Target date","type=date")+`<button class="btn">Start climbing 🚩</button>`))+
- `<div class="g2">${s.goals.map((g,i)=>{const n=g.steps.length,k=g.steps.filter(q=>q.done).length,p=n?Math.round(k/n*100):0,icon=(AREAS.find(a=>a[1]===g.area)||AREAS[4])[0],left=g.by?Math.ceil((new Date(g.by)-new Date(ago(0)))/864e5):null;
+ `<div class="mountains">${s.goals.map((g,i)=>{const{k,n,p}=tally(g.steps),icon=(AREAS.find(a=>a[1]===g.area)||AREAS[4])[0],left=g.by?Math.ceil((new Date(g.by)-new Date(ago(0)))/864e5):null;
   const px=30+p/100*150,py=122-p/100*96;
   return `<section class="panel goal ${p===100?"won":""}" style="--a:${TINTS[i%6][0]};--b:${TINTS[i%6][1]}"><div class="ph"><h2>${icon} ${esc(g.title)}</h2>${x("delgoal",g.id,g.title)}</div>
-  <svg class="peak" viewBox="0 0 360 140" role="img" aria-label="${p}% of the way up"><path d="M0 140L180 22L360 140Z" fill="var(--b)"/><path d="M180 22L150 42l16-4 12 10 14-10 20 4z" fill="#fff"/><path d="M30 122L180 26" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/><text x="180" y="22" font-size="22">${p===100?"🏆":"🚩"}</text><text x="${px-12}" y="${py+6}" font-size="26">🧗‍♀️</text></svg>
-  <p class="pct"><b>${p}%</b> ${p===100?"You did it! 🎉":n?`${n-k} ${n-k===1?"step":"steps"} to the top`:"Add your first small step"}${left===null?"":left<0?", past the target date":`, ${left} days left`}</p>
-  <ul class="list">${g.steps.map(q=>`<li class="${q.done?"done":""}"><label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span>${esc(q.text)}</span></label></li>`).join("")}</ul>${form("step",field("text","Next small step","required maxlength=100")+`<button class="btn">Add step</button>`,`data-id="${esc(g.id)}"`)}</section>`}).join("")}</div>`},
+  <div class="whole"><div><svg class="peak" viewBox="0 0 360 140" role="img" aria-label="${p}% of the way up"><path d="M0 140L180 22L360 140Z" fill="var(--b)"/><path d="M180 22L150 42l16-4 12 10 14-10 20 4z" fill="#fff"/><path d="M30 122L180 26" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/><text x="180" y="22" font-size="22">${p===100?"🏆":"🚩"}</text><text x="${px-12}" y="${py+6}" font-size="26">🧗‍♀️</text></svg>
+  <p class="pct"><b>${p}%</b> ${p===100?"You did it! 🎉":n?`${k} of ${n} done`:"Add your first sub-goal"}${left===null?"":left<0?", past the target date":`, ${left} days left`}</p></div>
+  <div><h3>Sub-goals</h3><ul class="subs">${g.steps.map(subGoal).join("")}</ul>${form("sub",field("text","Add a sub-goal","required maxlength=100")+`<button class="btn">Add sub-goal</button>`,`data-id="${esc(g.id)}"`)}</div></div></section>`}).join("")}</div>`},
 
 money(){const m=ago(0).slice(0,7),mine=s.money.filter(q=>q.date.startsWith(m)),inc=mine.filter(q=>q.type==="in").reduce((a,q)=>a+q.amount,0),out=mine.filter(q=>q.type==="out").reduce((a,q)=>a+q.amount,0),saved=s.savings.reduce((a,q)=>a+q.amount,0),p=Math.max(0,Math.min(100,saved/(s.saveGoal||1)*100));
  const spentDays=new Set(mine.filter(q=>q.type==="out").map(q=>+q.date.slice(8))),today=new Date().getDate(),days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
@@ -145,7 +157,10 @@ const STOP=Symbol();
 const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:i=>{hday=i===ago(0)?null:i},tick:i=>{const h=s.habits.find(q=>q.id===i),t=habitDay(),on=h.done.includes(t);h.done=on?h.done.filter(d=>d!==t):[...h.done,t];fresh=!on&&t===ago(0);if(!on&&t!==ago(0))cheer(`Added to ${nice(t)} ✓`);else if(!on){const all=live().every(q=>q.done.includes(t));party(all);cheer(all?"Every habit done today! 🏆":["Lovely! 🌸","Your tree felt that 🍑","One more blossom ✨","Look at you go! 🎉"][Math.random()*4|0])}},
  delhabit:i=>s.habits.find(q=>q.id===i).gone=true,task:i=>{const t=s.tasks.find(q=>q.id===i);t.done=t.done?null:ago(0)},deltask:i=>drop("tasks",i),mood:i=>s.moods[ago(0)]=+i,
  month:i=>month.setMonth(month.getMonth()+ +i),pick:i=>pick=i,water:i=>{const n=Math.max(0,day(ago(0)).water+ +i);s.health[ago(0)]={...day(ago(0)),water:n};if(+i>0&&n===s.targets.water){party(true);cheer("Water goal reached! 💧")}},steps:i=>s.health[ago(0)]={...day(ago(0)),steps:+i?day(ago(0)).steps+ +i:0},
- delworkout:i=>drop("workouts",i),delgoal:(i,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}drop("goals",i)},step:i=>{for(const g of s.goals)for(const q of g.steps)if(q.id===i){q.done=!q.done;if(q.done){const top=g.steps.every(z=>z.done);party(top);cheer(top?"Summit reached! 🏆":"Higher up the mountain 🧗‍♀️")}}},
+ delworkout:i=>drop("workouts",i),delgoal:(i,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}drop("goals",i)},step:i=>{for(const g of s.goals)for(const q of g.steps){if(q.id===i&&!q.steps?.length){q.done=!q.done;if(q.done)celebrate(g,q);return}const st=q.steps?.find(z=>z.id===i);if(st){st.done=!st.done;q.done=q.steps.every(z=>z.done);if(st.done)celebrate(g,q);return}}},
+ breakdown:i=>{breaking.add(i);save();view.querySelector(`[data-f="step"][data-id="${CSS.escape(i)}"] input`)?.focus();return STOP},
+ delsub:(i,b)=>{if(findSub(i)?.steps?.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}breaking.delete(i);for(const g of s.goals)g.steps=g.steps.filter(q=>q.id!==i)},
+ delstep:i=>{for(const g of s.goals)for(const q of g.steps)if(q.steps?.some(z=>z.id===i)){q.steps=q.steps.filter(z=>z.id!==i);q.done=q.steps.length>0&&q.steps.every(z=>z.done);if(!q.steps.length)breaking.add(q.id)}},
  dream:i=>{const[,area,title]=DREAMS[i];if(s.goals.some(g=>g.title===title)){cheer("Already on your list 🚩");return}s.goals.push({id:id(),title,area,by:"",steps:[]});party();cheer("New mountain added. What is step one?")},
  hand:i=>{hand=i},ampm:()=>{const v=mins(day(ago(0))[hand]);setSleep(hand,hm((v+720)%1440))},zoom:i=>{const q=s.board.find(b=>b.id===picked);if(q)q.z=Math.max(.4,Math.min(5,(q.z||1)*(+i>0?1.25:.8)))},
  delmoney:i=>drop("money",i),move:(i,b)=>s.content.find(q=>q.id===i).col+=+b.dataset.v,delcontent:i=>drop("content",i),sticker:i=>add("sticker",{text:i}),delpick:()=>{drop("board",picked);picked=null}};
@@ -166,14 +181,16 @@ view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.
  if(k==="event"&&v.text)s.tasks.push({id:id(),text:v.text,done:null,due:pick});
  if(k==="workout")s.workouts.push({id:id(),date:t,kind:v.kind,min:+v.min});
  if(k==="goal"&&v.title)s.goals.push({id:id(),...v,steps:[]});
- if(k==="step"&&v.text)s.goals.find(g=>g.id===f.dataset.id).steps.push({id:id(),text:v.text,done:false});
+ if(k==="sub"&&v.text)s.goals.find(g=>g.id===f.dataset.id).steps.push({id:id(),text:v.text,done:false});
+ if(k==="step"&&v.text){const q=findSub(f.dataset.id);q.steps=[...q.steps||[],{id:id(),text:v.text,done:false}];q.done=false}
  if(k==="money"&&+v.amount>0)s.money.push({id:id(),date:t,...v,amount:+v.amount});
  if(k==="save"&&+v.amount)s.savings.push({id:id(),date:t,amount:+v.amount});
  if(k==="content"&&v.title)s.content.push({id:id(),...v,col:0});
  if(k==="note"&&v.text)add(e.submitter?.name==="word"?"word":"note",{text:v.text});
  if(k==="me"){s.name=v.name;s.word=v.word}
  if(k==="targets"){for(const n of["sleep","workouts"])s.targets[n]=+v[n];s.saveGoal=+v.saveGoal}
- f.reset();save()});
+ f.reset();save();
+ if(k==="sub"||k==="step")view.querySelector(`[data-f="${k}"][data-id="${CSS.escape(f.dataset.id)}"] input`)?.focus({preventScroll:true})});
 // vision board dragging
 let drag=null,grow=null;
 view.addEventListener("pointerdown",e=>{const it=e.target.closest("[data-item]");if(!it)return;const q=s.board.find(b=>b.id===it.dataset.item),box=it.parentElement.getBoundingClientRect();
