@@ -310,7 +310,7 @@ function vMore(){
    '<p class="small muted" style="margin:10px 0 0">'+lastBackupText()+' '+storageText()+'</p>'+
    '<div id="bkout" style="margin-top:12px"></div>'+
    '<div class="field" style="margin-top:14px"><label for="rpaste">Or restore from pasted backup text</label><textarea class="code" id="rpaste" placeholder="Paste backup text here"></textarea></div>'+
-   '<button class="btn" data-act="restore-paste">Restore from pasted text</button></div>'+
+   '<button class="btn" data-act="restore-paste">Restore from pasted text</button><p class="werr" id="rerr" role="alert"></p></div>'+
    lockPanel()+quickMgr()+
    '<div class="sechd"><h2>Sections</h2></div>'+secList('income','Income sources')+secList('expense','Expense sections')+
    '<p class="small muted" style="margin-top:16px">Deleting a section keeps its entries. They show as Uncategorized.</p>';
@@ -463,9 +463,20 @@ function buildCsv(){
   });
   return rows.map(function(r){return r.map(csvCell).join(',')}).join('\n');
 }
+// text that travelled through a chat or notes app picks up invisible characters, curly quotes or extra lines
+function readBackup(text){
+  var t=String(text).replace(/[\u200B-\u200F\u2060\uFEFF]/g,'').replace(/\u00A0/g,' ');
+  var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return null;t=t.slice(a,b+1);
+  try{return JSON.parse(t)}catch(e){}
+  try{return JSON.parse(t.replace(/[\u201C\u201D]/g,'"'))}catch(e){return null}
+}
+function restoreError(m){var e=document.getElementById('rerr');if(e)e.textContent=m;toast(m)}
 function restoreFrom(text){
-  var o;try{o=JSON.parse(text)}catch(e){toast('That is not a valid backup.');return}
-  if(!valid(o)){toast('That file is not a wallet backup.');return}
+  restoreError('');
+  var o=readBackup(text);
+  if(!o){restoreError('Could not read that. Part of the text may be missing, so try the backup file instead.');return}
+  if(o.wallet)o=o.wallet;
+  if(!valid(o)){restoreError('That is not a wallet backup. Use Save backup file in the Wallet app.');return}
   confirmBox('Restoring replaces everything in the app with the contents of this backup.','Replace everything',function(){var lk=S.meta&&S.meta.lock;o.quick=o.quick||[];o.meta=o.meta||{};o.meta.lock=lk||null;S=o;save();closeSheet();render();toast('Backup restored.')});
 }
 
