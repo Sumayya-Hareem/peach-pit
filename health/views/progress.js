@@ -7,7 +7,7 @@ import { weightChart, weekBars } from '../ui/chart.js';
 import { fmtDate, toISO, isISODate } from '../core/dates.js';
 import { checkpointStatus, defaultCheckpointDate, round1, weeklyRate } from '../core/pace.js';
 import { hasData, score, weekStats } from '../core/habits.js';
-import { formatDuration, nightHours } from '../core/sleep.js';
+import { formatDuration, totalHours } from '../core/sleep.js';
 import { eaten, weekCalories } from '../core/calories.js';
 
 const CHECKPOINT_NOTES = {
@@ -185,7 +185,7 @@ export function mountProgress(ctx, arg) {
       h('div', null, dates.map((d) => {
         const day = data().days[d];
         const sc = score(data(), d);
-        const hrs = nightHours(day.sleep);
+        const hrs = totalHours(day.sleep);
         const bits = [];
         if (hrs != null) bits.push(`${formatDuration(hrs)} sleep`);
         const ate = eaten(data(), d);

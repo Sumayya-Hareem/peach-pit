@@ -105,13 +105,13 @@ table.pts tr.you{background:#ffe3d8;font-weight:700}
 .goal .whole h3{margin:0 0 10px;font-size:16px}
 .goal .whole .pct{margin:8px 0 0}
 ul.subs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
-.sub{background:#fffc;border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;gap:10px}
+.subs .sub{background:#fffc;border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;gap:10px}
 .sub-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sub-head label{flex:1;min-width:0;flex-direction:row;align-items:center;gap:12px}
 .sub-head input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--rose)}
 .sub-name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
 .sub-head em{font-style:normal;font-size:13px;color:var(--mute)}
-.sub.done .sub-name{text-decoration:line-through;color:var(--mute)}
-.sub .list{margin-left:18px}
-.sub .addrow{margin:0}
+.subs .sub.done .sub-name{text-decoration:line-through;color:var(--mute)}
+.subs .sub .list{margin-left:18px}
+.subs .sub .addrow{margin:0}
 .goal .sub .track,.goal .sub .addrow{margin:0}

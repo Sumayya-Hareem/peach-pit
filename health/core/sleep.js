@@ -36,6 +36,12 @@ export function bedOnTime(bed, target) {
 /** Hours for a logged night: from the two times, else the hours typed on their own. */
 export const nightHours = (sleep) => sleepHours(sleep?.bed, sleep?.wake) ?? sleep?.hours ?? null;
 
+/** The night plus any extra sleep the same day (after Fajr), stored as `extra` minutes. */
+export function totalHours(sleep) {
+  const night = nightHours(sleep);
+  return sleep?.extra ? (night ?? 0) + sleep.extra / 60 : night;
+}
+
 export function formatDuration(hours) {
   const total = Math.round(hours * 60);
   return `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`;
