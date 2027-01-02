@@ -86,6 +86,11 @@ view.addEventListener("click",e=>{const c=e.target.closest("#clock");if(!c)retur
 function party(big){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const box=document.body.appendChild(document.createElement("div"));box.className="confetti";
  box.innerHTML=Array.from({length:big?90:30},()=>`<i style="left:${Math.random()*100}%;--c:${["#ff8a65","#ffd54f","#81c784","#64b5f6","#ba68c8","#f06292"][Math.random()*6|0]};animation-delay:${Math.random()*.4}s;--x:${Math.random()*200-100}px"></i>`).join("");setTimeout(()=>box.remove(),2600)}
 function cheer(text){document.querySelector(".toast:not(#toast)")?.remove();const t=document.body.appendChild(document.createElement("div"));t.className="toast";t.setAttribute("role","status");t.textContent=text;setTimeout(()=>t.remove(),2600)}
+// calendar heading: arrows around a month and a year dropdown
+function monthBar(){const y=month.getFullYear(),now=new Date().getFullYear(),from=Math.min(2026,y),to=Math.max(now+5,y);
+ return `<span class="monthbar">${btn("month","‹",'data-id="-1" aria-label="Previous month"')}<select data-c="cmonth" aria-label="Month">${Array.from({length:12},(_,m)=>`<option value="${m}"${m===month.getMonth()?" selected":""}>${new Date(2027,m,1).toLocaleDateString("en-GB",{month:"long"})}</option>`).join("")}</select><select data-c="cyear" aria-label="Year">${Array.from({length:to-from+1},(_,i)=>`<option${from+i===y?" selected":""}>${from+i}</option>`).join("")}</select>${btn("month","›",'data-id="1" aria-label="Next month"')}</span>`}
+// the day panel follows the month on screen: today if it's in view, else the 1st
+function showMonth(y,m){month=new Date(y,m,1);const t=ago(0),first=ymd(month);pick=t.slice(0,7)===first.slice(0,7)?t:first}
 const PAGES={
 today(){const h=new Date().getHours(),t=ago(0),all=live(),done=all.filter(q=>q.done.includes(t)).length,total=ticks(),st=stageOf(total),next=STAGES[st+1];
  const hd=habitDay(),past=hd!==t,hdone=all.filter(q=>q.done.includes(hd)).length,shown=all.filter(q=>hfilter==="all"||(hfilter==="done")===q.done.includes(hd));
@@ -105,7 +110,7 @@ calendar(){const y=month.getFullYear(),m=month.getMonth(),lead=(new Date(y,m,1).
  for(let d=1;d<=n;d++){const k=ymd(new Date(y,m,d)),due=s.tasks.filter(q=>taskDay(q)===k),ht=live().filter(h=>h.done.includes(k)).length;
   cells+=`<button type="button" data-a="pick" data-id="${k}" class="${k===ago(0)?"now":""}" aria-pressed="${k===pick}"><b>${d}</b>${due.slice(0,2).map(q=>`<small class="${q.done?"done":""}">${esc(q.text)}</small>`).join("")}${due.length>2?`<small>+${due.length-2} more</small>`:""}${ht?`<em>${ht} ✓</em>`:""}</button>`}
  const due=s.tasks.filter(q=>taskDay(q)===pick);
- return banner("calendar","Calendar",month.toLocaleDateString("en-GB",{month:"long",year:"numeric"}),["🗓️","📌","⏰","🎈"],`<div class="seg">${btn("month","‹ Previous",'data-id="-1"')}${btn("month","Next ›",'data-id="1"')}</div>`)+
+ return banner("calendar","Calendar",monthBar(),["🗓️","📌","⏰","🎈"])+
  `<div class="g31">${panel("Month","✓ counts habits done",`<div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<span>${d}</span>`).join("")}${cells}</div>`)}${panel(nice(pick,{weekday:"long",day:"numeric",month:"long"}),"",`<ul class="list">${due.map(taskRow).join("")||"<li>No plans for this day.</li>"}</ul>${form("event",field("text","Plan something","required maxlength=140")+`<button class="btn">Add</button>`)}`)}</div>`},
 
 health(){return ""}, // drawn by health/index.js
@@ -159,7 +164,7 @@ const drop=(k,i)=>s[k]=s[k].filter(q=>q.id!==i);
 const STOP=Symbol();
 const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:i=>{hday=i===ago(0)?null:i},tick:i=>{const h=s.habits.find(q=>q.id===i),t=habitDay(),on=h.done.includes(t);h.done=on?h.done.filter(d=>d!==t):[...h.done,t];fresh=!on&&t===ago(0);if(!on&&t!==ago(0))cheer(`Added to ${nice(t)} ✓`);else if(!on){const all=live().every(q=>q.done.includes(t));party(all);cheer(all?"Every habit done today! 🏆":["Lovely! 🌸","Your tree felt that 🍑","One more blossom ✨","Look at you go! 🎉"][Math.random()*4|0])}},
  delhabit:i=>s.habits.find(q=>q.id===i).gone=true,task:i=>{const t=s.tasks.find(q=>q.id===i);t.done=t.done?null:ago(0)},deltask:i=>drop("tasks",i),mood:i=>s.moods[ago(0)]=+i,
- month:i=>month.setMonth(month.getMonth()+ +i),pick:i=>pick=i,water:i=>{const n=Math.max(0,day(ago(0)).water+ +i);s.health[ago(0)]={...day(ago(0)),water:n};if(+i>0&&n===s.targets.water){party(true);cheer("Water goal reached! 💧")}},steps:i=>s.health[ago(0)]={...day(ago(0)),steps:+i?day(ago(0)).steps+ +i:0},
+ month:i=>showMonth(month.getFullYear(),month.getMonth()+ +i),pick:i=>pick=i,water:i=>{const n=Math.max(0,day(ago(0)).water+ +i);s.health[ago(0)]={...day(ago(0)),water:n};if(+i>0&&n===s.targets.water){party(true);cheer("Water goal reached! 💧")}},steps:i=>s.health[ago(0)]={...day(ago(0)),steps:+i?day(ago(0)).steps+ +i:0},
  delworkout:i=>drop("workouts",i),delgoal:(i,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}drop("goals",i)},step:i=>{for(const g of s.goals)for(const q of g.steps){if(q.id===i&&!q.steps?.length){q.done=!q.done;if(q.done)celebrate(g,q);return}const st=q.steps?.find(z=>z.id===i);if(st){st.done=!st.done;q.done=q.steps.every(z=>z.done);if(st.done)celebrate(g,q);return}}},
  dating:i=>{dating=i||null;render();if(i)view.querySelector(`[data-f="by"] input`)?.focus();return STOP},
  fold:i=>{const q=findSub(i);q.closed=!q.closed},
@@ -178,6 +183,7 @@ view.addEventListener("change",async e=>{const t=e.target,c=t.dataset.c;
  if(t.type==="checkbox"){ACT[t.dataset.a](t.dataset.id);return save()}
  if(c==="sleep"){const d=ago(0);s.health[d]={...day(d),sleep:Math.max(0,Math.min(16,+t.value||0)),bed:"",wake:""};save()}
  if(c==="bed"||c==="wake"){setSleep(c,t.value);save()}
+ if(c==="cmonth"||c==="cyear"){showMonth(c==="cyear"?+t.value:month.getFullYear(),c==="cmonth"?+t.value:month.getMonth());render();view.querySelector(`[data-c="${c}"]`).focus()}
  if(c==="hday"){hday=t.value&&t.value<ago(0)?t.value:null;render()}
  if(c==="reset"){const k=ago(0).slice(0,7);s.resets[k]={...s.resets[k],[t.dataset.id]:t.value};store()}
  if(c==="photo"){for(const f of t.files){try{const img=await createImageBitmap(f),k=Math.min(1,700/Math.max(img.width,img.height)),cv=Object.assign(document.createElement("canvas"),{width:img.width*k,height:img.height*k});cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);add("photo",{src:cv.toDataURL("image/jpeg",.8)});if(!store()){s.board.pop();break}}catch(err){alert("Couldn't read "+f.name+". Try a JPG or PNG.")}}render()}});
