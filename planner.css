@@ -115,3 +115,6 @@ ul.subs{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
 .subs .sub .list{margin-left:18px}
 .subs .sub .addrow{margin:0}
 .goal .sub .track,.goal .sub .addrow{margin:0}
+
+.by{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.goal .addrow label input{flex:none}

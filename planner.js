@@ -45,6 +45,7 @@ const DREAMS=[["🎓","Studies","Get into an MS programme"],["🐍","Studies","G
 // Every step counts once; a sub-goal with no steps counts once by itself.
 const parts=q=>q.steps?.length?q.steps:[q];
 const tally=list=>{const all=list.flatMap(parts),k=all.filter(q=>q.done).length;return{k,n:all.length,p:all.length?Math.floor(k/all.length*100):0}};
+let dating=null; // goal whose target date is being edited
 const breaking=new Set(); // sub-goals with the "add a step" box open
 const stepBox=q=>`<li class="${q.done?"done":""}"><label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span>${esc(q.text)}</span></label>${x("delstep",q.id,q.text)}</li>`;
 function subGoal(q){const has=q.steps?.length,t=tally([q]),open=has||breaking.has(q.id);
@@ -117,7 +118,8 @@ goals(){const done=s.goals.filter(g=>tally(g.steps).p===100);
   const px=30+p/100*150,py=122-p/100*96;
   return `<section class="panel goal ${p===100?"won":""}" style="--a:${TINTS[i%6][0]};--b:${TINTS[i%6][1]}"><div class="ph"><h2>${icon} ${esc(g.title)}</h2>${x("delgoal",g.id,g.title)}</div>
   <div class="whole"><div><svg class="peak" viewBox="0 0 360 140" role="img" aria-label="${p}% of the way up"><path d="M0 140L180 22L360 140Z" fill="var(--b)"/><path d="M180 22L150 42l16-4 12 10 14-10 20 4z" fill="#fff"/><path d="M30 122L180 26" stroke="#fff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/><text x="180" y="22" font-size="22">${p===100?"🏆":"🚩"}</text><text x="${px-12}" y="${py+6}" font-size="26">🧗‍♀️</text></svg>
-  <p class="pct"><b>${p}%</b> ${p===100?"You did it! 🎉":n?`${k} of ${n} done`:"Add your first sub-goal"}${left===null?"":left<0?", past the target date":`, ${left} days left`}</p></div>
+  <p class="pct"><b>${p}%</b> ${p===100?"You did it! 🎉":n?`${k} of ${n} done`:"Add your first sub-goal"}${left===null?"":left<0?", past the target date":`, ${left} days left`}</p>
+  ${dating===g.id?form("by",`<label>Target date<input type="date" name="by" value="${esc(g.by)}"></label><button class="btn">Save date</button>${btn("dating","Cancel",'data-id=""')}`,`data-id="${esc(g.id)}"`):`<div class="by">${g.by?`<span>Target: ${nice(g.by,{day:"numeric",month:"short",year:"numeric"})}</span>`:""}${btn("dating",g.by?"Change date":"Add a target date",`data-id="${esc(g.id)}"`)}</div>`}</div>
   <div><h3>Sub-goals</h3><ul class="subs">${g.steps.map(subGoal).join("")}</ul>${form("sub",field("text","Add a sub-goal","required maxlength=100")+`<button class="btn">Add sub-goal</button>`,`data-id="${esc(g.id)}"`)}</div></div></section>`}).join("")}</div>`},
 
 money(){return ""}, // drawn by money.js
@@ -152,6 +154,7 @@ const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:
  delhabit:i=>s.habits.find(q=>q.id===i).gone=true,task:i=>{const t=s.tasks.find(q=>q.id===i);t.done=t.done?null:ago(0)},deltask:i=>drop("tasks",i),mood:i=>s.moods[ago(0)]=+i,
  month:i=>month.setMonth(month.getMonth()+ +i),pick:i=>pick=i,water:i=>{const n=Math.max(0,day(ago(0)).water+ +i);s.health[ago(0)]={...day(ago(0)),water:n};if(+i>0&&n===s.targets.water){party(true);cheer("Water goal reached! 💧")}},steps:i=>s.health[ago(0)]={...day(ago(0)),steps:+i?day(ago(0)).steps+ +i:0},
  delworkout:i=>drop("workouts",i),delgoal:(i,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}drop("goals",i)},step:i=>{for(const g of s.goals)for(const q of g.steps){if(q.id===i&&!q.steps?.length){q.done=!q.done;if(q.done)celebrate(g,q);return}const st=q.steps?.find(z=>z.id===i);if(st){st.done=!st.done;q.done=q.steps.every(z=>z.done);if(st.done)celebrate(g,q);return}}},
+ dating:i=>{dating=i||null;render();if(i)view.querySelector(`[data-f="by"] input`)?.focus();return STOP},
  breakdown:i=>{breaking.add(i);save();view.querySelector(`[data-f="step"][data-id="${CSS.escape(i)}"] input`)?.focus();return STOP},
  delsub:(i,b)=>{if(findSub(i)?.steps?.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}breaking.delete(i);for(const g of s.goals)g.steps=g.steps.filter(q=>q.id!==i)},
  delstep:i=>{for(const g of s.goals)for(const q of g.steps)if(q.steps?.some(z=>z.id===i)){q.steps=q.steps.filter(z=>z.id!==i);q.done=q.steps.length>0&&q.steps.every(z=>z.done);if(!q.steps.length)breaking.add(q.id)}},
@@ -174,6 +177,7 @@ view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.
  if(k==="event"&&v.text)s.tasks.push({id:id(),text:v.text,done:null,due:pick});
  if(k==="workout")s.workouts.push({id:id(),date:t,kind:v.kind,min:+v.min});
  if(k==="goal"&&v.title)s.goals.push({id:id(),...v,steps:[]});
+ if(k==="by"){s.goals.find(g=>g.id===f.dataset.id).by=v.by;dating=null}
  if(k==="sub"&&v.text)s.goals.find(g=>g.id===f.dataset.id).steps.push({id:id(),text:v.text,done:false});
  if(k==="step"&&v.text){const q=findSub(f.dataset.id);q.steps=[...q.steps||[],{id:id(),text:v.text,done:false}];q.done=false}
  if(k==="content"&&v.title)s.content.push({id:id(),...v,col:0});
@@ -193,7 +197,7 @@ view.addEventListener("pointerup",()=>{if(drag||grow){drag=grow=null;store()}});
 const size=(it,q,z)=>{q.z=Math.max(.4,Math.min(5,z));it.style.setProperty("--z",q.z)};
 view.addEventListener("wheel",e=>{const it=e.target.closest(".it.sel");if(!it)return;e.preventDefault();size(it,s.board.find(b=>b.id===it.dataset.item),(+it.style.getPropertyValue("--z")||1)*(e.deltaY<0?1.1:.9));store()},{passive:false});
 view.addEventListener("keydown",e=>{const it=e.target.closest("[data-item]"),m={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(!it||!m)return;e.preventDefault();const q=s.board.find(b=>b.id===it.dataset.item);q.x+=m[0];q.y+=m[1];it.style.left=q.x+"%";it.style.top=q.y+"px";store()});
-addEventListener("hashchange",()=>{hday=null;render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{hday=null;dating=null;render();scrollTo(0,0)});
 addEventListener("storage",()=>{load();render()});
 let stamp=ago(0)+new Date().getHours();setInterval(()=>{const n=ago(0)+new Date().getHours();if(n!==stamp&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){stamp=n;render()}},60000);
 document.addEventListener("visibilitychange",()=>{const n=ago(0)+new Date().getHours();if(!document.hidden&&n!==stamp){stamp=n;render()}});
