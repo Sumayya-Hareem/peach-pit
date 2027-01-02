@@ -52,7 +52,7 @@ const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return nu
 function mergeToday(x){if(!x||!Array.isArray(x.habits)||!Array.isArray(x.tasks))return;const t=read("pit.today");if(!t)return localStorage.setItem("pit.today",JSON.stringify(x));
  for(const h of x.habits){const m=t.habits.find(y=>y.id===h.id||y.name===h.name);if(m)m.done=[...new Set([...m.done,...h.done||[]])];else t.habits.push(h)}
  for(const k of["tasks","workouts","goals","money","savings","content","board"])t[k]=[...t[k]||[],...(x[k]||[]).filter(q=>!(t[k]||[]).some(y=>y.id===q.id))];
- for(const k of["health","moods","resets"])t[k]={...x[k],...t[k]};for(const k of["name","word"])t[k]=t[k]||x[k]||"";
+ for(const k of["health","moods","resets"])t[k]={...x[k],...t[k]};for(const k of["name","word"])t[k]=t[k]||x[k]||"";t.dreams=t.dreams||x.dreams;
  localStorage.setItem("pit.today",JSON.stringify(t))}
 function mergeHealth(x){if(!x||!x.days||!x.settings)return;const h=read("pit.health");if(!h)return localStorage.setItem("pit.health",JSON.stringify(x));
  h.days={...x.days,...h.days};const have=new Set((h.weights||[]).map(w=>w.date));h.weights=[...h.weights||[],...(x.weights||[]).filter(w=>!have.has(w.date))].sort((a,b)=>a.date<b.date?-1:1);
