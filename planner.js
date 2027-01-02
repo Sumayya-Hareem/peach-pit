@@ -41,6 +41,11 @@ const taskRow=t=>`<li class="${t.done?"done":""}"><label><input type="checkbox" 
 const banner=(k,title,sub,art,right="")=>`<header class="banner b-${k}"><div><h1>${title}</h1><p>${sub}</p></div>${right}<div class="float" aria-hidden="true">${art.map(a=>`<span>${a}</span>`).join("")}</div></header>`;
 const AREAS=[["💪","Health"],["📚","Studies"],["💼","Job"],["🌱","Personal growth"],["🛠️","Build"]];
 const DREAMS=[["🎓","Studies","Get into an MS programme"],["🐍","Studies","Get fluent in Python"],["🀄","Personal growth","Hold a chat in Mandarin"],["🚀","Build","Ship a side project"],["📖","Personal growth","Finish writing a book"],["💪","Health","Move every day"]];
+// the suggestion cards at the top: the starters above until she changes them
+const dreams=()=>s.dreams||DREAMS;
+let carding=false; // the "new card" form is open
+const dreamRow=()=>`<div class="dream">${dreams().map(([e,a,t],i)=>`<div class="card" style="--a:${TINTS[i%TINTS.length][0]};--b:${TINTS[i%TINTS.length][1]}"><button type="button" data-a="dream" data-id="${i}"><b>${esc(e)}</b><span>${esc(t)}</span><small>${esc(a)}</small></button>${x("deldream",i,t+" card")}</div>`).join("")}<div class="card new">${btn("carding","<b>＋</b><span>Add a card</span>",'data-id="1"',"")}</div></div>`+
+ (carding?panel("New card","",form("card",field("title","Goal on the card","required maxlength=60")+`<select name="area" aria-label="Area">${AREAS.map(([e,a])=>`<option value="${a}">${e} ${a}</option>`).join("")}</select>`+field("icon","Emoji (optional)","maxlength=8")+`<button class="btn">Add card</button>${btn("carding","Cancel",'data-id=""')}`)):"");
 // goals: a whole goal, its sub-goals (kept in g.steps), and optional steps under each sub-goal.
 // Every step counts once; a sub-goal with no steps counts once by itself.
 const parts=q=>q.steps?.length?q.steps:[q];
@@ -113,7 +118,7 @@ level(){const p=points(),L=level(p),into=p%LEVEL,rows=[["Habit ticked",10,s.habi
 
 goals(){const done=s.goals.filter(g=>tally(g.steps).p===100);
  return banner("goals","Goals",s.goals.length?`${s.goals.length} ${s.goals.length===1?"mountain":"mountains"} to climb, ${done.length} conquered.`:"Which mountain are you climbing in 2027?",["🏔️","🚩","🏆","✨"])+
- `<div class="dream">${DREAMS.map(([e,a,t],i)=>`<button type="button" data-a="dream" data-id="${i}" style="--a:${TINTS[i][0]};--b:${TINTS[i][1]}"><b>${e}</b><span>${t}</span><small>${a}</small></button>`).join("")}</div>`+
+ dreamRow()+
  panel("Dream up your own","",form("goal",field("title","I want to…","required maxlength=100")+`<select name="area" aria-label="Area">${AREAS.map(([e,a])=>`<option value="${a}">${e} ${a}</option>`).join("")}</select>`+field("by","Target date","type=date")+`<button class="btn">Start climbing 🚩</button>`))+
  `<div class="mountains">${s.goals.map((g,i)=>{const{k,n,p}=tally(g.steps),icon=(AREAS.find(a=>a[1]===g.area)||AREAS[4])[0],left=g.by?Math.ceil((new Date(g.by)-new Date(ago(0)))/864e5):null;
   const px=30+p/100*150,py=122-p/100*96;
@@ -162,7 +167,9 @@ const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:
  breakdown:i=>{breaking.add(i);save();view.querySelector(`[data-f="step"][data-id="${CSS.escape(i)}"] input`)?.focus();return STOP},
  delsub:(i,b)=>{if(findSub(i)?.steps?.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}breaking.delete(i);for(const g of s.goals)g.steps=g.steps.filter(q=>q.id!==i)},
  delstep:i=>{for(const g of s.goals)for(const q of g.steps)if(q.steps?.some(z=>z.id===i)){q.steps=q.steps.filter(z=>z.id!==i);q.done=q.steps.length>0&&q.steps.every(z=>z.done);if(!q.steps.length)breaking.add(q.id)}},
- dream:i=>{const[,area,title]=DREAMS[i];if(s.goals.some(g=>g.title===title)){cheer("Already on your list 🚩");return}const g={id:id(),title,area,by:"",steps:[]};s.goals.push(g);if(area==="Build")naming=g.id;party();cheer(area==="Build"?"New mountain added. Which project is it?":"New mountain added. What is step one?")},
+ deldream:i=>{s.dreams=dreams().filter((_,n)=>n!==+i)},
+ carding:i=>{carding=!!i;render();if(i)view.querySelector(`[data-f="card"] input`)?.focus();return STOP},
+ dream:i=>{const[,area,title]=dreams()[i];if(s.goals.some(g=>g.title===title)){cheer("Already on your list 🚩");return}const g={id:id(),title,area,by:"",steps:[]};s.goals.push(g);if(area==="Build")naming=g.id;party();cheer(area==="Build"?"New mountain added. Which project is it?":"New mountain added. What is step one?")},
  hand:i=>{hand=i},ampm:()=>{const v=mins(day(ago(0))[hand]);setSleep(hand,hm((v+720)%1440))},zoom:i=>{const q=s.board.find(b=>b.id===picked);if(q)q.z=Math.max(.4,Math.min(5,(q.z||1)*(+i>0?1.25:.8)))},
  move:(i,b)=>s.content.find(q=>q.id===i).col+=+b.dataset.v,delcontent:i=>drop("content",i),sticker:i=>add("sticker",{text:i}),delpick:()=>{drop("board",picked);picked=null}};
 function add(kind,o){const n=s.board.length;s.board.push({id:id(),kind,x:4+(n*23)%72,y:20+(n*67)%330,r:(n*37)%9-4,...o})}
@@ -183,6 +190,7 @@ view.addEventListener("submit",e=>{e.preventDefault();const f=e.target,v=Object.
  if(k==="goal"&&v.title)s.goals.push({id:id(),...v,steps:[]});
  if(k==="by"){s.goals.find(g=>g.id===f.dataset.id).by=v.by;dating=null}
  if(k==="name"){s.goals.find(g=>g.id===f.dataset.id).name=v.name;naming=null}
+ if(k==="card"&&v.title){s.dreams=[...dreams(),[v.icon||(AREAS.find(a=>a[1]===v.area)||AREAS[4])[0],v.area,v.title]];carding=false}
  if(k==="sub"&&v.text)s.goals.find(g=>g.id===f.dataset.id).steps.push({id:id(),text:v.text,done:false});
  if(k==="step"&&v.text){const q=findSub(f.dataset.id);q.steps=[...q.steps||[],{id:id(),text:v.text,done:false}];q.done=false}
  if(k==="content"&&v.title)s.content.push({id:id(),...v,col:0});
@@ -202,7 +210,7 @@ view.addEventListener("pointerup",()=>{if(drag||grow){drag=grow=null;store()}});
 const size=(it,q,z)=>{q.z=Math.max(.4,Math.min(5,z));it.style.setProperty("--z",q.z)};
 view.addEventListener("wheel",e=>{const it=e.target.closest(".it.sel");if(!it)return;e.preventDefault();size(it,s.board.find(b=>b.id===it.dataset.item),(+it.style.getPropertyValue("--z")||1)*(e.deltaY<0?1.1:.9));store()},{passive:false});
 view.addEventListener("keydown",e=>{const it=e.target.closest("[data-item]"),m={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(!it||!m)return;e.preventDefault();const q=s.board.find(b=>b.id===it.dataset.item);q.x+=m[0];q.y+=m[1];it.style.left=q.x+"%";it.style.top=q.y+"px";store()});
-addEventListener("hashchange",()=>{hday=null;naming=null;dating=null;render();scrollTo(0,0)});
+addEventListener("hashchange",()=>{hday=null;carding=false;naming=null;dating=null;render();scrollTo(0,0)});
 addEventListener("storage",()=>{load();render()});
 let stamp=ago(0)+new Date().getHours();setInterval(()=>{const n=ago(0)+new Date().getHours();if(n!==stamp&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){stamp=n;render()}},60000);
 document.addEventListener("visibilitychange",()=>{const n=ago(0)+new Date().getHours();if(!document.hidden&&n!==stamp){stamp=n;render()}});
