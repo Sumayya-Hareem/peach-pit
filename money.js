@@ -195,10 +195,22 @@ function rowsBreakdown(map,total,kind,cls){
     return '<div style="padding:6px 0"><div class="row" style="padding:0"><span class="l">'+esc(secName(k,kind))+'</span><span class="r num">'+fmt(map[k])+' · '+pct+'%</span></div><div class="bar '+cls+'"><i style="width:'+pct+'%"></i></div></div>';
   }).join('');
 }
+// one target for all savings accounts together, kept in meta.total
 function jarPanel(){
-  var saved=totalSavings(),goal=S.accounts.reduce(function(t,a){return t+(a.kind==='savings'&&a.goal>0?a.goal:0)},0);
-  var p=goal?Math.max(0,Math.min(100,Math.round(saved*100/goal))):0;
-  return '<div class="panel mid"><h3>Savings jar</h3><div class="jar"><i style="height:'+p+'%"></i></div><p class="num"><b>'+fmt(saved)+'</b><br>'+(goal?p+'% of '+fmt(goal):'Give a savings account a goal to fill the jar.')+'</p></div>';
+  var g=S.meta.total,saved=totalSavings();
+  var goal=g?g.amount:S.accounts.reduce(function(t,a){return t+(a.kind==='savings'&&a.goal>0?a.goal:0)},0);
+  var p=goal?Math.max(0,Math.min(100,Math.floor(saved*100/goal))):0,left='';
+  if(g)left=(saved>=g.amount?'Goal reached! 🎉':fmt(g.amount-saved)+' to go'+(g.end?' · '+daysLeft(g.end):''));
+  return '<div class="panel mid"><h3>'+(g?'Total savings goal':'Savings jar')+'</h3><div class="jar"><i style="height:'+p+'%"></i></div><p class="num"><b>'+fmt(saved)+'</b><br>'+(goal?p+'% of '+fmt(goal):'Set one goal for all your savings together.')+'</p>'+
+    (left?'<p class="num small muted">'+left+'</p>':'')+'<div class="btns"><button class="btn" data-act="total-goal">'+(g?'Edit goal':'Set total savings goal')+'</button></div></div>';
+}
+function goalSheet(){
+  var g=S.meta.total||{};
+  openSheet('<h2>Total savings goal</h2><p class="small muted" style="margin:0 0 12px">Money in all your savings accounts counts towards it. Available money does not.</p>'+
+   '<div class="field"><label for="g-amount">Goal amount (Rs)</label><input id="g-amount" inputmode="numeric" placeholder="0" value="'+esc(g.amount||'')+'"></div>'+
+   '<div class="field"><label for="g-end">Goal end date (optional)</label><input id="g-end" type="date" value="'+esc(g.end||'')+'"></div>'+
+   '<div class="btns"><button class="btn primary" data-act="save-total" style="flex:1">Save</button><button class="btn" data-act="close">Cancel</button></div>'+
+   (g.amount?'<button class="btn danger block" data-act="del-total" style="margin-top:10px">Remove goal</button>':''));
 }
 function noSpendPanel(){
   var t=new Date(),now=t.getDate(),days=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),m=today().slice(0,7),spent={},cells='',free=0;
@@ -256,7 +268,7 @@ function daysLeft(end){
 function vAccounts(){
   var h=
     '<div class="btns" style="margin-bottom:14px"><button class="btn primary" data-act="move">Move money</button><button class="btn" data-act="new-acct">Add savings account</button></div>';
-  return h+S.accounts.map(function(a){
+  return h+jarPanel()+S.accounts.map(function(a){
     var b=balance(a.id),g='';
     if(a.kind==='savings'&&(a.goal>0||a.end)){
       var pct=a.goal>0?Math.max(0,Math.min(100,Math.round(b*100/a.goal))):0;
@@ -477,7 +489,7 @@ function restoreFrom(text){
   if(!o){restoreError('Could not read that. Part of the text may be missing, so try the backup file instead.');return}
   if(o.wallet)o=o.wallet;
   if(!valid(o)){restoreError('That is not a wallet backup. Use Save backup file in the Wallet app.');return}
-  confirmBox('Restoring replaces everything in the app with the contents of this backup.','Replace everything',function(){var lk=S.meta&&S.meta.lock;o.quick=o.quick||[];o.meta=o.meta||{};o.meta.lock=lk||null;S=o;save();closeSheet();render();toast('Backup restored.')});
+  confirmBox('Restoring replaces everything in the app with the contents of this backup.','Replace everything',function(){var lk=S.meta&&S.meta.lock;o.quick=o.quick||[];o.meta=o.meta||{};o.meta.lock=lk||null;if(!o.meta.total&&S.meta.total)o.meta.total=S.meta.total;S=o;save();closeSheet();render();toast('Backup restored.')});
 }
 
 /* ---------- actions ---------- */
@@ -540,6 +552,14 @@ var A={
   'edit-entry':function(t){newForm(null,t.dataset.id)},
   'del-entry':function(t){var id=t.dataset.id;confirmBox('Delete this entry? Balances will update.','Delete',function(){S.entries=S.entries.filter(function(e){return e.id!==id});save();closeSheet();render()})},
   move:function(){newForm('transfer');},
+  'total-goal':function(){goalSheet()},
+  'save-total':function(){
+    var amount=num(document.getElementById('g-amount').value);
+    if(amount<=0){toast('Enter an amount above zero.');return}
+    S.meta.total={amount:amount,end:document.getElementById('g-end').value};
+    save();closeSheet();render();toast('Saved.');
+  },
+  'del-total':function(){delete S.meta.total;save();closeSheet();render()},
   'new-acct':function(){aform={isNew:true,kind:'savings',name:'',start:'',goal:'',end:''};acctSheet()},
   'edit-acct':function(t){var a=acct(t.dataset.id);aform={id:a.id,kind:a.kind,name:a.name,start:a.start?String(a.start):'',goal:a.goal?String(a.goal):'',end:a.end||''};acctSheet()},
   'save-acct':saveAcct,
