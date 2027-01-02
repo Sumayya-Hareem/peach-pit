@@ -190,6 +190,7 @@ function cleanDay(raw) {
     if (toMinutes(raw.sleep.bed) != null) sleep.bed = raw.sleep.bed;
     if (toMinutes(raw.sleep.wake) != null) sleep.wake = raw.sleep.wake;
     if (!(sleep.bed && sleep.wake) && finite(raw.sleep.hours) && raw.sleep.hours > 0 && raw.sleep.hours <= 16) sleep.hours = raw.sleep.hours;
+    if (Number.isInteger(raw.sleep.extra) && raw.sleep.extra > 0 && raw.sleep.extra <= 600) sleep.extra = raw.sleep.extra;
     if (Object.keys(sleep).length) day.sleep = sleep;
   }
   if (isObj(raw.food)) {

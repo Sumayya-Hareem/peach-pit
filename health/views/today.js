@@ -8,7 +8,7 @@ import { ring } from '../ui/chart.js';
 import { toast, confirmDialog, openSheet } from '../ui/dom.js';
 import { addDays, fmtDate, isISODate, parseISO, relativeLabel, toISO } from '../core/dates.js';
 import { applicableHabits, hasData, score, stepFor, streak } from '../core/habits.js';
-import { bedOnTime, formatTime12, nightHours } from '../core/sleep.js';
+import { bedOnTime, formatDuration, formatTime12, nightHours, totalHours } from '../core/sleep.js';
 import { MEAL_KEYS } from '../core/schema.js';
 import { AMOUNT_CHOICES, addCustomFood, dropItem, estimateFood, itemLabel, readsBack, rewriteItem, rewriteItemKcal } from '../core/foods.js';
 import { dayCalories, isLowDay, profileReady } from '../core/calories.js';
@@ -201,12 +201,35 @@ export function mountToday(ctx, arg) {
         }
       }
     }
-    const setHours = (v) => store.updateDay(date, (d) => { const n = Math.max(0, Math.min(16, Number(v) || 0)); if (n) d.sleep = { hours: n }; else delete d.sleep; });
+    const setHours = (v) => store.updateDay(date, (d) => { const n = Math.max(0, Math.min(16, Number(v) || 0)); d.sleep = { ...(d.sleep?.extra && { extra: d.sleep.extra }), ...(n && { hours: n }) }; });
+    // a second sleep after Fajr: just how many minutes, added on top of the night
+    const setExtra = (v) => store.updateDay(date, (d) => {
+      const n = Math.max(0, Math.min(600, Math.round(Number(v) || 0)));
+      d.sleep = { ...d.sleep };
+      if (n) d.sleep.extra = n; else delete d.sleep.extra;
+    });
+    const quick = [[30, '30 min'], [45, '45 min'], [60, '1 hour']].map(([min, label]) =>
+      h('button', { class: 'chip', type: 'button', onclick: () => setExtra(night().extra === min ? 0 : min) }, label));
+    const minutes = h('input', { type: 'number', min: '0', max: '600', step: '5', placeholder: '0', inputmode: 'numeric', 'aria-label': 'Minutes slept after Fajr' });
+    minutes.addEventListener('change', () => setExtra(minutes.value));
+    const total = h('p', { class: 'sleep-total', 'aria-live': 'polite' });
+    const extra = h('div', { class: 'after-fajr' },
+      h('h3', null, 'After Fajr sleep'),
+      h('div', { class: 'after-row' }, quick, h('label', null, minutes, ' minutes')),
+      total);
+    const paintExtra = () => {
+      const n = night();
+      quick.forEach((b, i) => b.setAttribute('aria-pressed', String(n.extra === [30, 45, 60][i])));
+      if (document.activeElement !== minutes) minutes.value = n.extra ?? '';
+      const all = totalHours(n);
+      total.textContent = all == null ? '' : `Total sleep: ${formatDuration(all)}${n.extra ? ` (${formatDuration(nightHours(n) ?? 0)} night + ${n.extra} min after Fajr)` : ''}`;
+    };
     const paint = () => {
       const n = night();
       // sleepClock() is the planner's clock; its markup only holds numbers and validated HH:MM times
       host.innerHTML = sleepClock(current());
-      const hrs = nightHours(n);
+      paintExtra();
+      const hrs = totalHours(n);
       const target = data().settings.bedtime;
       fill(result,
         n.bed && (bedOnTime(n.bed, target) ? 'In bed on time ✓ ' : `Later than your ${formatTime12(target)} target. `),
@@ -241,7 +264,7 @@ export function mountToday(ctx, arg) {
       if (c === 'sleep') setHours(e.target.value);
     });
     return h('section', { class: 'hcard nightcard' }, h('h2', null, 'Last night’s sleep'),
-      h('p', { class: 'sub' }, 'Click the clock, or type. Bedtime is the night before this date.'), host, result);
+      h('p', { class: 'sub' }, 'Click the clock, or type. Bedtime is the night before this date.'), host, result, extra);
   }
 
   /* ----- water glass, steps trail, workouts ----- */

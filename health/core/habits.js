@@ -2,7 +2,7 @@
 // Every function takes plain data ({ settings, habits, days }) so it is easy to test.
 
 import { addDays, parseISO } from './dates.js';
-import { nightHours } from './sleep.js';
+import { totalHours } from './sleep.js';
 
 export const GOOD_DAY_THRESHOLD = 0.6;
 
@@ -49,7 +49,7 @@ export function hasData(day) {
   if (!day) return false;
   if (day.checks && Object.keys(day.checks).length) return true;
   if (day.amounts && Object.keys(day.amounts).length) return true;
-  if (day.sleep && (day.sleep.bed || day.sleep.wake || day.sleep.hours)) return true;
+  if (day.sleep && (day.sleep.bed || day.sleep.wake || day.sleep.hours || day.sleep.extra)) return true;
   if (day.food && Object.values(day.food).some(Boolean)) return true;
   if (Number.isFinite(day.kcal)) return true;
   return Boolean(day.note);
@@ -69,7 +69,7 @@ export function weekStats(data, todayISO, days = 7) {
   for (let i = days - 1; i >= 0; i--) {
     const date = addDays(todayISO, -i);
     const s = score(data, date);
-    list.push({ date, ...s, sleep: nightHours(data.days[date]?.sleep) });
+    list.push({ date, ...s, sleep: totalHours(data.days[date]?.sleep) });
   }
   const since = data.settings.startDate;
   const counted = list.filter((d) => d.total > 0 && (!since || since > todayISO || d.date >= since));

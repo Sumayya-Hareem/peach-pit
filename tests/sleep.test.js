@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sleepHours, bedOnTime, toMinutes, formatDuration, formatTime12 } from '../health/core/sleep.js';
+import { sleepHours, bedOnTime, toMinutes, formatDuration, formatTime12, totalHours } from '../health/core/sleep.js';
 
 test('sleepHours handles a same-evening-to-morning night that crosses midnight', () => {
   assert.equal(sleepHours('23:30', '07:00'), 7.5);
@@ -46,4 +46,11 @@ test('formatting', () => {
   assert.equal(formatTime12('22:30'), '10:30 pm');
   assert.equal(formatTime12('00:05'), '12:05 am');
   assert.equal(formatTime12('12:00'), '12:00 pm');
+});
+
+test('totalHours adds the after-Fajr sleep to the night', () => {
+  assert.equal(totalHours({ bed: '23:00', wake: '05:00', extra: 45 }), 6.75);
+  assert.equal(totalHours({ extra: 30 }), 0.5);
+  assert.equal(totalHours({ hours: 6 }), 6);
+  assert.equal(totalHours(undefined), null);
 });

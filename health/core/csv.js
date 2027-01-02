@@ -3,7 +3,7 @@
 // ("CSV injection"). Numbers are written as-is.
 
 import { score, hasData } from './habits.js';
-import { nightHours } from './sleep.js';
+import { totalHours } from './sleep.js';
 import { MEAL_KEYS } from './schema.js';
 import { dayCalories } from './calories.js';
 import { addDays, isISODate } from './dates.js';
@@ -77,7 +77,7 @@ export function daysCSV(data, range = {}) {
     head.push(h.label);
     if (h.unit) head.push(`${h.label} (${h.unit})`);
   }
-  head.push('bedtime', 'wake_time', 'sleep_hours', ...MEAL_KEYS, 'kcal_eaten_est', 'kcal_burned_est', 'note');
+  head.push('bedtime', 'wake_time', 'sleep_hours', 'after_fajr_minutes', ...MEAL_KEYS, 'kcal_eaten_est', 'kcal_burned_est', 'note');
 
   const rows = [head];
   for (const date of Object.keys(data.days).sort()) {
@@ -90,8 +90,8 @@ export function daysCSV(data, range = {}) {
       row.push(day.checks?.[h.id] ? 1 : 0);
       if (h.unit) row.push(day.amounts?.[h.id]);
     }
-    const hrs = nightHours(day.sleep);
-    row.push(day.sleep?.bed, day.sleep?.wake, hrs != null ? hrs.toFixed(2) : '');
+    const hrs = totalHours(day.sleep);
+    row.push(day.sleep?.bed, day.sleep?.wake, hrs != null ? hrs.toFixed(2) : '', day.sleep?.extra);
     for (const k of MEAL_KEYS) row.push(day.food?.[k]);
     const c = dayCalories(data, date);
     row.push(c.eaten?.kcal, c.burn?.total);

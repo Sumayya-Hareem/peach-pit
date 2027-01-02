@@ -7,7 +7,7 @@ import { createStore } from './store.js';
 import { createLocalAdapter, loadWithMigration } from './storage.js';
 import { toISO } from './core/dates.js';
 import { defaultCheckpointDate } from './core/pace.js';
-import { nightHours } from './core/sleep.js';
+import { totalHours } from './core/sleep.js';
 import { mountToday } from './views/today.js';
 import { mountProgress } from './views/progress.js';
 import { mountGuide } from './views/guide.js';
@@ -68,7 +68,7 @@ async function boot() {
       s.health[date] = {
         water: day.amounts?.[water?.id] ?? 0,
         steps: day.amounts?.[walk?.id] ?? 0,
-        sleep: Math.round((nightHours(day.sleep) ?? 0) * 4) / 4,
+        sleep: Math.round((totalHours(day.sleep) ?? 0) * 4) / 4,
         bed: day.sleep?.bed ?? '',
         wake: day.sleep?.wake ?? '',
       };
