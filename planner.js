@@ -48,9 +48,9 @@ const tally=list=>{const all=list.flatMap(parts),k=all.filter(q=>q.done).length;
 let dating=null; // goal whose target date is being edited
 const breaking=new Set(); // sub-goals with the "add a step" box open
 const stepBox=q=>`<li class="${q.done?"done":""}"><label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span>${esc(q.text)}</span></label>${x("delstep",q.id,q.text)}</li>`;
-function subGoal(q){const has=q.steps?.length,t=tally([q]),open=has||breaking.has(q.id);
- return `<li class="sub ${t.p===100?"done":""}"><div class="sub-head">${has?`<b class="sub-name">${esc(q.text)}</b><em>${t.k} of ${t.n} steps, ${t.p}%</em>`:`<label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span class="sub-name">${esc(q.text)}</span></label>${open?"":btn("breakdown","Break into steps",`data-id="${esc(q.id)}"`)}`}${x("delsub",q.id,q.text)}</div>
- ${has?`<div class="track"><i style="width:${t.p}%"></i></div><ul class="list">${q.steps.map(stepBox).join("")}</ul>`:""}${open?form("step",field("text","Add a step","required maxlength=100")+`<button class="btn">Add step</button>`,`data-id="${esc(q.id)}"`):""}</li>`}
+function subGoal(q){const has=q.steps?.length,t=tally([q]),shut=has&&q.closed,open=!shut&&(has||breaking.has(q.id));
+ return `<li class="sub ${t.p===100?"done":""}"><div class="sub-head">${has?`<b class="sub-name">${esc(q.text)}</b><em>${t.k} of ${t.n} steps, ${t.p}%</em>${btn("fold",shut?"Show steps ▸":"Hide steps ▾",`data-id="${esc(q.id)}" aria-expanded="${!shut}"`)}`:`<label><input type="checkbox" data-a="step" data-id="${esc(q.id)}" ${q.done?"checked":""}><span class="sub-name">${esc(q.text)}</span></label>${open?"":btn("breakdown","Break into steps",`data-id="${esc(q.id)}"`)}`}${x("delsub",q.id,q.text)}</div>
+ ${has?`<div class="track"><i style="width:${t.p}%"></i></div>${shut?"":`<ul class="list">${q.steps.map(stepBox).join("")}</ul>`}`:""}${open?form("step",field("text","Add a step","required maxlength=100")+`<button class="btn">Add step</button>`,`data-id="${esc(q.id)}"`):""}</li>`}
 function celebrate(g,q){if(tally(g.steps).p===100){party(true);cheer("Summit reached! 🏆")}else{party();cheer(tally([q]).p===100?"Sub-goal done! 🎉":"Higher up the mountain 🧗‍♀️")}}
 const findSub=i=>s.goals.flatMap(g=>g.steps).find(q=>q.id===i);
 
@@ -155,6 +155,7 @@ const ACT={sky:i=>s.sky=i,hfilter:i=>hfilter=i,edit:()=>{editing=!editing},hday:
  month:i=>month.setMonth(month.getMonth()+ +i),pick:i=>pick=i,water:i=>{const n=Math.max(0,day(ago(0)).water+ +i);s.health[ago(0)]={...day(ago(0)),water:n};if(+i>0&&n===s.targets.water){party(true);cheer("Water goal reached! 💧")}},steps:i=>s.health[ago(0)]={...day(ago(0)),steps:+i?day(ago(0)).steps+ +i:0},
  delworkout:i=>drop("workouts",i),delgoal:(i,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}drop("goals",i)},step:i=>{for(const g of s.goals)for(const q of g.steps){if(q.id===i&&!q.steps?.length){q.done=!q.done;if(q.done)celebrate(g,q);return}const st=q.steps?.find(z=>z.id===i);if(st){st.done=!st.done;q.done=q.steps.every(z=>z.done);if(st.done)celebrate(g,q);return}}},
  dating:i=>{dating=i||null;render();if(i)view.querySelector(`[data-f="by"] input`)?.focus();return STOP},
+ fold:i=>{const q=findSub(i);q.closed=!q.closed},
  breakdown:i=>{breaking.add(i);save();view.querySelector(`[data-f="step"][data-id="${CSS.escape(i)}"] input`)?.focus();return STOP},
  delsub:(i,b)=>{if(findSub(i)?.steps?.length&&!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again";return STOP}breaking.delete(i);for(const g of s.goals)g.steps=g.steps.filter(q=>q.id!==i)},
  delstep:i=>{for(const g of s.goals)for(const q of g.steps)if(q.steps?.some(z=>z.id===i)){q.steps=q.steps.filter(z=>z.id!==i);q.done=q.steps.length>0&&q.steps.every(z=>z.done);if(!q.steps.length)breaking.add(q.id)}},
