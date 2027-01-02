@@ -59,11 +59,12 @@ function mergeHealth(x){if(!x||!x.days||!x.settings)return;const h=read("pit.hea
  h.habits=[...h.habits||[],...(x.habits||[]).filter(q=>!(h.habits||[]).some(y=>y.id===q.id))];
  localStorage.setItem("pit.health",JSON.stringify(h))}
 function mergeWallet(x){if(!x||!Array.isArray(x.accounts)||!Array.isArray(x.entries)||!x.sections||!x.debts)return;const w=read("pit.wallet");
- if(!w||!(w.entries.length||w.debts.owed.length||w.debts.owe.length||w.accounts.some(a=>a.start)))return localStorage.setItem("pit.wallet",JSON.stringify({...x,meta:{...x.meta,lock:w?.meta?.lock||null}}));
+ if(!w||!(w.entries.length||w.debts.owed.length||w.debts.owe.length||w.accounts.some(a=>a.start)))return localStorage.setItem("pit.wallet",JSON.stringify({...x,meta:{...x.meta,total:x.meta?.total||w?.meta?.total,lock:w?.meta?.lock||null}}));
  const add=(a,b)=>[...a,...(b||[]).filter(q=>!a.some(y=>y.id===q.id))];
  for(const k of["accounts","entries","quick"])w[k]=add(w[k]||[],x[k]);
  for(const k of["income","expense"])w.sections[k]=add(w.sections[k],x.sections[k]);
  for(const k of["owed","owe"])w.debts[k]=add(w.debts[k],x.debts[k]);
+ w.meta={...w.meta,total:w.meta?.total||x.meta?.total};
  localStorage.setItem("pit.wallet",JSON.stringify(w))}
 function mergeWar(x){if(!Array.isArray(x))return;const t=read("war.tasks")||[];for(const k of x)if(k&&!t.some(y=>y.text===k.text))t.push({text:String(k.text),done:!!k.done});localStorage.setItem("war.tasks",JSON.stringify(t))}
 if(page==="backup"){
